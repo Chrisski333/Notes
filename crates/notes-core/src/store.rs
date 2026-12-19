@@ -851,8 +851,8 @@ impl WelcomeTexts {
             "de" => WelcomeTexts {
                 notebook: "Mein Notizbuch",
                 section: "Schnelle Notizen",
-                title: "Willkommen bei Notizen",
-                intro: "Willkommen bei <b>AUTEVICO Bureau Notizen</b>.",
+                title: "Willkommen bei Notes",
+                intro: "Willkommen bei <b>AUTEVICO Bureau Notes</b>.",
                 items: [
                     "Notizbücher, Abschnitte und Seiten in der Seitenleiste anlegen",
                     "Text mit der Symbolleiste oder Tastenkürzeln formatieren",
@@ -873,12 +873,45 @@ impl WelcomeTexts {
             "nl" => WelcomeTexts {
                 notebook: "Mijn notitieblok",
                 section: "Snelle notities",
-                title: "Welkom bij Notities",
-                intro: "Welkom bij <b>AUTEVICO Bureau Notities</b>.",
+                title: "Welkom bij Notes",
+                intro: "Welkom bij <b>AUTEVICO Bureau Notes</b>.",
                 items: [
                     "Maak notitieblokken, secties en pagina’s in de zijbalk",
                     "Maak tekst op met de werkbalk of sneltoetsen",
                     "Maak belangrijke pagina’s vast en vind alles met de zoekfunctie",
+                ],
+            },
+            "it" => WelcomeTexts {
+                notebook: "Il mio blocco appunti",
+                section: "Note rapide",
+                title: "Benvenuto in Notes",
+                intro: "Benvenuto in <b>AUTEVICO Bureau Notes</b>.",
+                items: [
+                    "Crea blocchi appunti, sezioni e pagine nella barra laterale",
+                    "Formatta il testo con la barra degli strumenti o le scorciatoie da tastiera",
+                    "Fissa le pagine importanti e trova tutto con la ricerca",
+                ],
+            },
+            "es" => WelcomeTexts {
+                notebook: "Mi bloc de notas",
+                section: "Notas rápidas",
+                title: "Te damos la bienvenida a Notes",
+                intro: "Te damos la bienvenida a <b>AUTEVICO Bureau Notes</b>.",
+                items: [
+                    "Crea blocs de notas, secciones y páginas en la barra lateral",
+                    "Da formato al texto con la barra de herramientas o los atajos de teclado",
+                    "Fija las páginas importantes y encuéntralo todo con la búsqueda",
+                ],
+            },
+            "pt" => WelcomeTexts {
+                notebook: "O meu bloco de notas",
+                section: "Notas rápidas",
+                title: "Bem-vindo ao Notes",
+                intro: "Bem-vindo ao <b>AUTEVICO Bureau Notes</b>.",
+                items: [
+                    "Crie blocos de notas, secções e páginas na barra lateral",
+                    "Formate o texto com a barra de ferramentas ou os atalhos de teclado",
+                    "Afixe as páginas importantes e encontre tudo com a pesquisa",
                 ],
             },
             _ => WelcomeTexts {

@@ -13,7 +13,7 @@
 
 /// Languages with a complete translation (ISO 639-1 codes). English first:
 /// it is the fallback.
-pub const SUPPORTED_LANGUAGES: &[&str] = &["en", "de", "fr", "nl"];
+pub const SUPPORTED_LANGUAGES: &[&str] = &["en", "de", "fr", "nl", "it", "es", "pt"];
 
 /// Settings key under which the language preference is stored.
 pub const LANGUAGE_SETTING: &str = "language";
@@ -72,7 +72,10 @@ mod tests {
 
     #[test]
     fn falls_back_to_english() {
-        assert_eq!(resolve_language(None, ["es-ES"]), "en");
+        assert_eq!(resolve_language(None, ["ja-JP"]), "en");
+        assert_eq!(resolve_language(None, ["pt-BR"]), "pt");
+        assert_eq!(resolve_language(None, ["es_MX.UTF-8"]), "es");
+        assert_eq!(resolve_language(None, ["it-CH"]), "it");
         assert_eq!(resolve_language(Some("xx"), []), "en");
     }
 }

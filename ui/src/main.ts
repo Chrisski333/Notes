@@ -13,9 +13,10 @@
 // attribute values; the only `innerHTML` assignment is in Editor.setHtml
 // for content that the backend has sanitised.
 
-import { api, type Notebook, type PageSummary, type Page, type Section } from "./api";
+import { api, type UpdateProgress, type Notebook, type PageSummary, type Page, type Section } from "./api";
 import { Editor } from "./editor";
 import { applyPlatform, usesMetaKey } from "./platform";
+import { applyIcons, icon, type IconName } from "./icons";
 import { applyTranslations, language, languageNames, languages, setLanguage, t } from "./i18n";
 import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
@@ -54,7 +55,8 @@ function applyUiTexts(): void {
     for (const e of document.querySelectorAll<HTMLElement>("[title]")) e.title = e.title.replace(/(Ctrl|Strg)\+/g, "⌘");
   }
   // Android's overflow menu uses a vertical ellipsis, Apple a horizontal one.
-  $("app-menu").textContent = platform === "android" ? "⋮" : "⋯";
+  $("app-menu").dataset.icon = platform === "android" ? "more-vertical" : "more-horizontal";
+  applyIcons();
 }
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const editor = new Editor($("editor"));
@@ -184,7 +186,7 @@ function isActive(src: ListSource): boolean {
   return true;
 }
 
-function treeItem(label: string, src: ListSource, opts: { color?: string; icon?: string; indent?: number } = {}): HTMLLIElement {
+function treeItem(label: string, src: ListSource, opts: { color?: string; icon?: IconName; indent?: number } = {}): HTMLLIElement {
   const li = el("li", isActive(src) ? "active" : "");
   li.tabIndex = 0;
   li.style.paddingInlineStart = `${8 + (opts.indent ?? 0) * 16}px`;
@@ -193,7 +195,7 @@ function treeItem(label: string, src: ListSource, opts: { color?: string; icon?:
     dot.style.background = opts.color; // validated #rrggbb from the backend
     li.appendChild(dot);
   } else if (opts.icon) {
-    li.appendChild(el("span", "ico", opts.icon));
+    li.appendChild(icon(opts.icon, "icon ico"));
   }
   li.appendChild(el("span", "label", label));
   const select = () => void guard(() => selectSource(src));
@@ -205,8 +207,8 @@ function treeItem(label: string, src: ListSource, opts: { color?: string; icon?:
 function renderSidebar(): void {
   const smart = $("smart");
   smart.replaceChildren(
-    treeItem(t("nav.allNotes"), { kind: "all" }, { icon: "🗒" }),
-    treeItem(t("nav.recentlyDeleted"), { kind: "trash" }, { icon: "🗑" }),
+    treeItem(t("nav.allNotes"), { kind: "all" }, { icon: "notes" }),
+    treeItem(t("nav.recentlyDeleted"), { kind: "trash" }, { icon: "trash" }),
   );
 
   const list = $("notebooks");
@@ -215,7 +217,8 @@ function renderSidebar(): void {
     const open = state.expanded.has(nb.id);
     const li = el("li", "notebook");
     li.tabIndex = 0;
-    const twisty = el("span", "twisty", open ? "▾" : "▸");
+    const twisty = el("span", "twisty");
+    twisty.appendChild(icon(open ? "chevron-down" : "chevron-right"));
     const dot = el("span", "book");
     dot.style.background = nb.color;
     li.append(twisty, dot, el("span", "label", nb.title));
@@ -279,7 +282,7 @@ async function renderTags(): Promise<void> {
   const ul = $("tags");
   ul.replaceChildren();
   for (const info of await api.listTags()) {
-    const li = treeItem(`#${info.name}`, { kind: "tag", tag: info.name });
+    const li = treeItem(info.name, { kind: "tag", tag: info.name }, { icon: "tag" });
     li.appendChild(el("span", "count", String(info.count)));
     ul.appendChild(li);
   }
@@ -342,7 +345,7 @@ function pageItem(p: PageSummary, context?: string, snippet?: string): HTMLLIEle
   const li = el("li", p.id === state.page?.id ? "active" : "");
   li.tabIndex = 0;
   const head = el("div", "page-head");
-  if (p.pinned) head.appendChild(el("span", "pin", "📌"));
+  if (p.pinned) head.appendChild(icon("pin", "icon pin"));
   head.appendChild(el("span", "page-title", p.title || t("page.new")));
   li.appendChild(head);
   const sub = el("div", "page-sub");
@@ -471,7 +474,8 @@ function renderPageTags(): void {
   if (!page) return;
   for (const tag of page.tags) {
     const chip = el("span", "chip", `#${tag}`);
-    const x = el("button", "chip-x", "×");
+    const x = el("button", "chip-x");
+    x.appendChild(icon("close"));
     x.title = t("tag.remove");
     x.addEventListener("click", () => void guard(() => setTags(page.tags.filter((o) => o !== tag))));
     chip.appendChild(x);
@@ -625,6 +629,7 @@ async function showSettings(): Promise<void> {
     ["system", t("settings.languageSystem", { name: systemName })],
     ...languages.map((l): [string, string] => [l, languageNames[l]]),
   ];
+  const radios: HTMLElement[] = [];
   for (const [value, text] of choices) {
     const label = el("label", "choice");
     const radio = el("input");
@@ -640,11 +645,91 @@ async function showSettings(): Promise<void> {
       await api.setLanguage(value);
     }));
     label.append(radio, el("span", "", text));
-    menu.appendChild(label);
+    radios.push(label);
+  }
+  menu.append(...radios);
+  // Update settings exist only where the app updates itself (desktop).
+  if (hasNativeMenu) {
+    menu.appendChild(el("div", "about-text", t("settings.updates")));
+    const label = el("label", "choice");
+    const box = el("input");
+    box.type = "checkbox";
+    box.checked = await api.getAutoUpdate();
+    box.addEventListener("change", () => void guard(() => api.setAutoUpdate(box.checked)));
+    label.append(box, el("span", "", t("update.auto")));
+    const now = el("button", "", t("update.check"));
+    now.addEventListener("click", () => { hideMenu(); void guard(() => checkForUpdates(true)); });
+    menu.append(label, now);
   }
   menu.hidden = false;
   menu.style.left = `${Math.max(8, window.innerWidth / 2 - 150)}px`;
   menu.style.top = "20%";
+}
+
+// ----------------------------------------------------------------------
+// Updates (desktop). The work is done in src-tauri/src/update.rs; this part
+// only asks the user and shows the progress.
+// ----------------------------------------------------------------------
+
+/** Opens a centred popover with a title and the given children. */
+function showDialog(title: string, ...children: HTMLElement[]): void {
+  const menu = $("menu");
+  menu.replaceChildren(el("div", "menu-title", title), ...children);
+  menu.hidden = false;
+  menu.style.left = `${Math.max(8, window.innerWidth / 2 - 160)}px`;
+  menu.style.top = "20%";
+}
+
+/**
+ * Checks for an update. `manual` is true when the user asked for it: then
+ * every outcome is reported. The automatic check at start-up stays silent
+ * unless an update exists.
+ */
+async function checkForUpdates(manual: boolean): Promise<void> {
+  if (manual) toast(t("update.checking"));
+  let info;
+  try {
+    info = await api.checkUpdate();
+  } catch (e) {
+    if (!manual) return;
+    toast(String(e) === "unsupported" ? t("update.unsupported") : t("update.failed", { error: String(e) }));
+    return;
+  }
+  if (!info) {
+    if (manual) {
+      let version = "";
+      try { version = await getVersion(); } catch { /* plain browser */ }
+      toast(t("update.none", { version }));
+    }
+    return;
+  }
+  const text = el("div", "about-text", t("update.available", { version: info.version, current: info.currentVersion }));
+  const parts: HTMLElement[] = [text];
+  if (info.notes) {
+    parts.push(el("div", "menu-title", t("update.notes")), el("div", "about-text release-notes", info.notes));
+  }
+  const install = el("button", "primary", t("update.install"));
+  const later = el("button", "", t("update.later"));
+  later.addEventListener("click", hideMenu);
+  install.addEventListener("click", () => void guard(async () => {
+    install.disabled = later.disabled = true;
+    await flushSave(); // never lose edits: the application restarts
+    const unlisten = await listen<UpdateProgress>("update-progress", (ev) => {
+      const { downloaded, total } = ev.payload;
+      const percent = total ? `${Math.round((downloaded / total) * 100)} %` : `${(downloaded / 1048576).toFixed(1)} MB`;
+      text.textContent = t("update.downloading", { percent });
+    });
+    try {
+      await api.installUpdate(); // restarts the application on success
+    } catch (e) {
+      text.textContent = t("update.failed", { error: String(e) });
+      later.disabled = false;
+    } finally {
+      unlisten();
+    }
+  }));
+  parts.push(install, later);
+  showDialog(t("settings.updates"), ...parts);
 }
 
 /** Shows version and license information (mobile; desktop uses the native About). */
@@ -686,6 +771,7 @@ const menuActions: Record<string, () => void> = {
   "find": () => { setView("sidebar"); ($("search") as HTMLInputElement).focus(); },
   "settings": () => void guard(showSettings),
   "about": () => void guard(showAbout),
+  "check-updates": () => void guard(() => checkForUpdates(true)),
   "format-bold": () => editor.exec("bold"),
   "format-italic": () => editor.exec("italic"),
   "format-underline": () => editor.exec("underline"),
@@ -735,4 +821,9 @@ void guard(async () => {
   await loadSidebar();
   await selectSource({ kind: "all" });
   if (state.pages[0] && window.innerWidth >= 700) await openPage(state.pages[0].id);
+  // Automatic update check (desktop), a few seconds after start-up so it
+  // never slows down opening the application.
+  if (hasNativeMenu && (await api.getAutoUpdate().catch(() => false))) {
+    window.setTimeout(() => void checkForUpdates(false), 5000);
+  }
 });

@@ -1,0 +1,87 @@
+# Release workflow: builds the signed desktop packages and publishes them as
+# a GitHub release together with `latest.json`, the file the built-in update
+# function of the application reads (see src-tauri/src/update.rs).
+#
+# Start a release by pushing a version tag, e.g.:
+#   git tag v0.2.0 && git push origin v0.2.0
+#
+# One-time setup in the repository settings (Settings > Secrets and
+# variables > Actions):
+#   * Secret   TAURI_SIGNING_PRIVATE_KEY           private update signing key
+#   * Secret   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password
+#   * Variable UPDATER_PUBKEY                      the matching public key
+# Create the key pair once with:  npx tauri signer generate -w notes-updater.key
+# Never commit the private key: whoever owns it can publish updates.
+#
+# The update endpoint is derived from the repository the workflow runs in,
+# so no URL is stored in the source code.
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write # create the release and upload the packages
+env:
+  NODE_VERSION: 26
+jobs:
+  publish:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            args: ""
+          - os: windows-latest
+            args: ""
+          - os: macos-latest # Apple silicon
+            args: "--target aarch64-apple-darwin"
+          - os: macos-latest # Intel
+            args: "--target x86_64-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev
+      - run: npm ci
+      # Release-only configuration: update endpoint and public key, and
+      # creation of the signed update packages.
+      - name: Write release configuration
+        shell: bash
+        env:
+          UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cfg = {
+              bundle: { createUpdaterArtifacts: true },
+              plugins: { updater: {
+                pubkey: process.env.UPDATER_PUBKEY,
+                endpoints: [`https://github.com/${process.env.REPOSITORY}/releases/latest/download/latest.json`],
+              } },
+            };
+            if (!cfg.plugins.updater.pubkey) throw new Error("repository variable UPDATER_PUBKEY is missing");
+            fs.writeFileSync("src-tauri/tauri.release.conf.json", JSON.stringify(cfg, null, 2));
+          '
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "AUTEVICO Bureau Notes ${{ github.ref_name }}"
+          releaseBody: "See the assets below to download and install this version."
+          releaseDraft: false
+          prerelease: false
+          uploadUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: "--config src-tauri/tauri.release.conf.json ${{ matrix.args }}"

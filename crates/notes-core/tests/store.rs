@@ -22,7 +22,7 @@ fn initial_content_is_created_once() {
 
 #[test]
 fn initial_content_is_localised() {
-    for (lang, notebook) in [("de", "Mein Notizbuch"), ("fr", "Mon bloc-notes"), ("nl", "Mijn notitieblok"), ("xx", "My Notebook")] {
+    for (lang, notebook) in [("de", "Mein Notizbuch"), ("fr", "Mon bloc-notes"), ("nl", "Mijn notitieblok"), ("it", "Il mio blocco appunti"), ("es", "Mi bloc de notas"), ("pt", "O meu bloco de notas"), ("xx", "My Notebook")] {
         let mut s = Store::open_in_memory().unwrap();
         s.ensure_initial_content(lang).unwrap();
         assert_eq!(s.list_notebooks().unwrap()[0].title, notebook);

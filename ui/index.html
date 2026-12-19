@@ -24,14 +24,14 @@
       <nav id="sidebar" aria-label="Notebooks" data-i18n-aria="nav.notebooks">
         <header class="brand">
           <img src="./notes-icon.svg" alt="" width="28" height="28" />
-          <div class="brand-text"><div class="suite" data-i18n="suite">AUTEVICO Bureau</div><div class="product" data-i18n="app.name">Notes</div></div>
+          <div class="brand-text"><!-- Product names are never translated. --><div class="suite">AUTEVICO Bureau</div><div class="product">Notes</div></div>
           <!-- In-app menu: only shown on Android and iOS/iPadOS, which have no
                menu bar. Desktop systems use the native menu (src-tauri/src/menu.rs). -->
-          <button id="app-menu" class="icon-btn app-menu-btn" title="Menu" aria-label="Menu" data-i18n-title="menu.label" data-i18n-aria="menu.label">⋯</button>
+          <button id="app-menu" class="icon-btn app-menu-btn" title="Menu" aria-label="Menu" data-i18n-title="menu.label" data-i18n-aria="menu.label" data-icon="more-horizontal"></button>
         </header>
         <div class="search"><input id="search" type="search" placeholder="Search all notes" aria-label="Search" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.label" /></div>
         <ul id="smart" class="tree"></ul>
-        <div class="group-title"><span data-i18n="nav.notebooks">Notebooks</span> <button id="add-notebook" class="icon-btn" title="New notebook" aria-label="New notebook" data-i18n-title="notebook.new" data-i18n-aria="notebook.new">+</button></div>
+        <div class="group-title"><span data-i18n="nav.notebooks">Notebooks</span> <button id="add-notebook" class="icon-btn" title="New notebook" aria-label="New notebook" data-i18n-title="notebook.new" data-i18n-aria="notebook.new" data-icon="plus"></button></div>
         <ul id="notebooks" class="tree"></ul>
         <div class="group-title" data-i18n="nav.tags">Tags</div>
         <ul id="tags" class="tree"></ul>
@@ -44,9 +44,9 @@
       <!-- Column 2: pages of the selected section / folder / search. -->
       <section id="pagelist" aria-label="Pages" data-i18n-aria="list.pages">
         <header class="column-header">
-          <button id="back-to-sidebar" class="icon-btn mobile-only" aria-label="Back" data-i18n-aria="action.back">‹</button>
+          <button id="back-to-sidebar" class="icon-btn mobile-only" aria-label="Back" data-i18n-aria="action.back" data-icon="chevron-left"></button>
           <h2 id="list-title" data-i18n="list.notes">Notes</h2>
-          <button id="add-page" class="icon-btn primary" title="New page (Ctrl+N)" aria-label="New page" data-i18n-title="page.newShortcut" data-i18n-aria="page.new">✎</button>
+          <button id="add-page" class="icon-btn primary" title="New page (Ctrl+N)" aria-label="New page" data-i18n-title="page.newShortcut" data-i18n-aria="page.new" data-icon="compose"></button>
         </header>
         <ul id="pages"></ul>
         <div id="list-footer"></div>
@@ -55,7 +55,7 @@
       <!-- Column 3: the editor. -->
       <main id="editor-pane" aria-label="Editor" data-i18n-aria="editor.label">
         <header class="column-header toolbar" id="toolbar">
-          <button id="back-to-list" class="icon-btn mobile-only" aria-label="Back" data-i18n-aria="action.back">‹</button>
+          <button id="back-to-list" class="icon-btn mobile-only" aria-label="Back" data-i18n-aria="action.back" data-icon="chevron-left"></button>
           <button data-cmd="bold" title="Bold (Ctrl+B)" data-i18n-title="toolbar.bold"><b>B</b></button>
           <button data-cmd="italic" title="Italic (Ctrl+I)" data-i18n-title="toolbar.italic"><i>I</i></button>
           <button data-cmd="underline" title="Underline (Ctrl+U)" data-i18n-title="toolbar.underline"><u>U</u></button>
@@ -69,15 +69,15 @@
             <option value="pre" data-i18n="style.mono">Monospaced</option>
             <option value="blockquote" data-i18n="style.quote">Quote</option>
           </select>
-          <button data-cmd="insertUnorderedList" title="Bulleted list" data-i18n-title="toolbar.bullets">•≡</button>
-          <button data-cmd="insertOrderedList" title="Numbered list" data-i18n-title="toolbar.numbers">1≡</button>
-          <button id="checklist" title="Checklist (Ctrl+Shift+L)" data-i18n-title="toolbar.checklist">☑</button>
-          <button id="highlight" title="Highlight" data-i18n-title="toolbar.highlight">🖍</button>
-          <button id="table" title="Insert table" data-i18n-title="toolbar.table">▦</button>
-          <button id="link" title="Insert link" data-i18n-title="toolbar.link">🔗</button>
+          <button data-cmd="insertUnorderedList" title="Bulleted list" data-i18n-title="toolbar.bullets" data-icon="list-bullets"></button>
+          <button data-cmd="insertOrderedList" title="Numbered list" data-i18n-title="toolbar.numbers" data-icon="list-numbers"></button>
+          <button id="checklist" title="Checklist (Ctrl+Shift+L)" data-i18n-title="toolbar.checklist" data-icon="checklist"></button>
+          <button id="highlight" title="Highlight" data-i18n-title="toolbar.highlight" data-icon="highlighter"></button>
+          <button id="table" title="Insert table" data-i18n-title="toolbar.table" data-icon="table"></button>
+          <button id="link" title="Insert link" data-i18n-title="toolbar.link" data-icon="link"></button>
           <span class="spacer"></span>
-          <button id="pin" title="Pin page" data-i18n-title="page.pinTitle" aria-pressed="false">📌</button>
-          <button id="page-menu" title="More" data-i18n-title="page.more">⋯</button>
+          <button id="pin" title="Pin page" data-i18n-title="page.pinTitle" aria-pressed="false" data-icon="pin"></button>
+          <button id="page-menu" title="More" data-i18n-title="page.more" data-icon="more-horizontal"></button>
         </header>
         <div id="editor-scroll">
           <div id="empty-state" data-i18n="editor.empty">Select or create a page.</div>

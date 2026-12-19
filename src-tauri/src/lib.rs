@@ -15,6 +15,8 @@
 
 #[cfg(desktop)]
 mod menu;
+#[cfg(desktop)]
+mod update;
 
 use std::sync::Mutex;
 
@@ -290,6 +292,35 @@ fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
     }
 }
 
+/// Settings key: check for updates automatically at start-up ("true"/"false").
+const AUTO_UPDATE_SETTING: &str = "auto_update";
+
+/// Whether updates are checked automatically (default: yes).
+#[tauri::command]
+fn get_auto_update(state: State<AppState>) -> CmdResult<bool> {
+    with_store(&state, |s| Ok(s.get_setting(AUTO_UPDATE_SETTING)?.as_deref() != Some("false")))
+}
+
+/// Turns the automatic update check on or off.
+#[tauri::command]
+fn set_auto_update(state: State<AppState>, enabled: bool) -> CmdResult<()> {
+    with_store(&state, |s| s.set_setting(AUTO_UPDATE_SETTING, if enabled { "true" } else { "false" }))
+}
+
+/// Mobile builds: updates come from the app stores.
+#[cfg(mobile)]
+#[tauri::command]
+async fn check_update() -> Result<Option<()>, String> {
+    Err("unsupported".into())
+}
+#[cfg(mobile)]
+#[tauri::command]
+async fn install_update() -> Result<(), String> {
+    Err("unsupported".into())
+}
+#[cfg(desktop)]
+use update::{check_update, install_update};
+
 /// Writes a JSON backup to `path`. The path comes from the native "save"
 /// dialog, i.e. it was chosen by the user.
 #[tauri::command]
@@ -317,6 +348,10 @@ pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(desktop)]
     let builder = builder.on_menu_event(|app, event| handle_menu_event(app, event.id().as_ref()));
+    #[cfg(desktop)]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init());
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -340,7 +375,8 @@ pub fn run() {
             list_sections, create_section, update_section, move_section, delete_section, reorder_sections,
             list_pages, recent_pages, trashed_pages, pages_with_tag, get_page, create_page, update_page,
             move_page, duplicate_page, trash_page, restore_page, delete_page, empty_trash, reorder_pages,
-            list_tags, search, ensure_initial_content, get_language, set_language, export_to_file, import_from_file,
+            list_tags, search, ensure_initial_content, get_language, set_language,
+            get_auto_update, set_auto_update, check_update, install_update, export_to_file, import_from_file,
         ])
         .run(tauri::generate_context!())
         .expect("error while running AUTEVICO Bureau Notes");

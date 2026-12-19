@@ -5,15 +5,16 @@
 //! The menu follows the conventions of each operating system:
 //!
 //! * **macOS** (Human Interface Guidelines): an application menu named after
-//!   the app with About, Settings… (⌘,), Services, Hide/Show and Quit; then
+//!   the app with About, Check for Updates…, Settings… (⌘,), Services, Hide/Show and Quit; then
 //!   File, Edit, Format, View, Window. Window and Help menus are expected by
 //!   macOS; system items such as "Enter Full Screen" are added by macOS itself.
 //!   macOS has no keyboard mnemonics, so the `&` markers are removed.
 //! * **Windows 11**: a menu bar in the window with access keys (Alt+letter,
 //!   written as `&` in the texts): File (… Exit, Alt+F4), Edit, Format, View,
-//!   Tools (Options…), Help (About).
+//!   Tools (Options…), Help (Check for Updates…, About).
 //! * **Linux** (GNOME / KDE): a menu bar with mnemonics: File (… Quit,
-//!   Ctrl+Q), Edit (… Preferences), Format, View, Help (About).
+//!   Ctrl+Q), Edit (… Preferences), Format, View, Help (Check for Updates…,
+//!   About).
 //!
 //! Android and iOS/iPadOS have no menu bar. There the web interface shows an
 //! in-app menu button with the same commands (see `ui/src/main.ts`).
@@ -73,6 +74,7 @@ pub struct Texts {
     minimize: &'static str,
     zoom: &'static str,
     about_comments: &'static str,
+    check_updates: &'static str,
 }
 
 const EN: Texts = Texts {
@@ -119,6 +121,7 @@ const EN: Texts = Texts {
     minimize: "Minimize",
     zoom: "Zoom",
     about_comments: "Notes of the AUTEVICO Bureau office suite",
+    check_updates: "Check for &Updates…",
 };
 
 const DE: Texts = Texts {
@@ -129,15 +132,15 @@ const DE: Texts = Texts {
     window: "Fenster",
     tools: "E&xtras",
     help: "&Hilfe",
-    about: "Ü&ber AUTEVICO Bureau Notizen",
+    about: "Ü&ber AUTEVICO Bureau Notes",
     settings_macos: "Einstellungen …",
     options_windows: "&Optionen …",
     preferences_linux: "&Einstellungen",
     services: "Dienste",
-    hide: "AUTEVICO Bureau Notizen ausblenden",
+    hide: "AUTEVICO Bureau Notes ausblenden",
     hide_others: "Andere ausblenden",
     show_all: "Alle einblenden",
-    quit_macos: "AUTEVICO Bureau Notizen beenden",
+    quit_macos: "AUTEVICO Bureau Notes beenden",
     exit_windows: "&Beenden",
     quit_linux: "&Beenden",
     new_page: "&Neue Seite",
@@ -164,7 +167,8 @@ const DE: Texts = Texts {
     language_system: "S&ystemsprache",
     minimize: "Im Dock ablegen",
     zoom: "Zoomen",
-    about_comments: "Notizen der Office-Suite AUTEVICO Bureau",
+    about_comments: "Notizen-App der Office-Suite AUTEVICO Bureau",
+    check_updates: "Nach &Updates suchen …",
 };
 
 const FR: Texts = Texts {
@@ -211,6 +215,7 @@ const FR: Texts = Texts {
     minimize: "Placer dans le Dock",
     zoom: "Réduire/agrandir",
     about_comments: "Notes de la suite bureautique AUTEVICO Bureau",
+    check_updates: "Rechercher des &mises à jour…",
 };
 
 const NL: Texts = Texts {
@@ -221,15 +226,15 @@ const NL: Texts = Texts {
     window: "Venster",
     tools: "E&xtra",
     help: "&Help",
-    about: "&Over AUTEVICO Bureau Notities",
+    about: "&Over AUTEVICO Bureau Notes",
     settings_macos: "Instellingen…",
     options_windows: "&Opties…",
     preferences_linux: "&Voorkeuren",
     services: "Voorzieningen",
-    hide: "Verberg AUTEVICO Bureau Notities",
+    hide: "Verberg AUTEVICO Bureau Notes",
     hide_others: "Verberg andere",
     show_all: "Toon alles",
-    quit_macos: "Stop AUTEVICO Bureau Notities",
+    quit_macos: "Stop AUTEVICO Bureau Notes",
     exit_windows: "&Afsluiten",
     quit_linux: "&Afsluiten",
     new_page: "&Nieuwe pagina",
@@ -256,7 +261,149 @@ const NL: Texts = Texts {
     language_system: "&Systeemtaal",
     minimize: "Minimaliseer",
     zoom: "Zoom",
-    about_comments: "Notities van de kantoorsuite AUTEVICO Bureau",
+    about_comments: "Notitie-app van de kantoorsuite AUTEVICO Bureau",
+    check_updates: "Controleren op &updates…",
+};
+
+const IT: Texts = Texts {
+    file: "&File",
+    edit: "&Modifica",
+    format: "F&ormato",
+    view: "&Vista",
+    window: "Finestra",
+    tools: "S&trumenti",
+    help: "&Aiuto",
+    about: "&Informazioni su AUTEVICO Bureau Notes",
+    settings_macos: "Impostazioni…",
+    options_windows: "&Opzioni…",
+    preferences_linux: "&Preferenze",
+    services: "Servizi",
+    hide: "Nascondi AUTEVICO Bureau Notes",
+    hide_others: "Nascondi altre",
+    show_all: "Mostra tutte",
+    quit_macos: "Esci da AUTEVICO Bureau Notes",
+    exit_windows: "&Esci",
+    quit_linux: "&Esci",
+    new_page: "&Nuova pagina",
+    new_section: "Nuova &sezione",
+    new_notebook: "Nuovo &blocco appunti",
+    import: "&Importa…",
+    export: "E&sporta…",
+    close_window: "&Chiudi finestra",
+    undo: "&Annulla",
+    redo: "&Ripeti",
+    cut: "&Taglia",
+    copy: "&Copia",
+    paste: "&Incolla",
+    select_all: "Seleziona t&utto",
+    find: "Tro&va…",
+    bold: "&Grassetto",
+    italic: "&Corsivo",
+    underline: "&Sottolineato",
+    strike: "&Barrato",
+    bullets: "Elenco &puntato",
+    numbers: "Elenco &numerato",
+    checklist: "&Lista di controllo",
+    language: "&Lingua",
+    language_system: "Lingua di &sistema",
+    minimize: "Contrai",
+    zoom: "Ridimensiona",
+    about_comments: "App per appunti della suite per l’ufficio AUTEVICO Bureau",
+    check_updates: "Verifica &aggiornamenti…",
+};
+
+const ES: Texts = Texts {
+    file: "&Archivo",
+    edit: "&Edición",
+    format: "F&ormato",
+    view: "&Ver",
+    window: "Ventana",
+    tools: "&Herramientas",
+    help: "Ay&uda",
+    about: "&Acerca de AUTEVICO Bureau Notes",
+    settings_macos: "Ajustes…",
+    options_windows: "&Opciones…",
+    preferences_linux: "&Preferencias",
+    services: "Servicios",
+    hide: "Ocultar AUTEVICO Bureau Notes",
+    hide_others: "Ocultar otros",
+    show_all: "Mostrar todo",
+    quit_macos: "Salir de AUTEVICO Bureau Notes",
+    exit_windows: "&Salir",
+    quit_linux: "&Salir",
+    new_page: "&Nueva página",
+    new_section: "Nueva &sección",
+    new_notebook: "Nuevo &bloc de notas",
+    import: "&Importar…",
+    export: "&Exportar…",
+    close_window: "&Cerrar ventana",
+    undo: "&Deshacer",
+    redo: "&Rehacer",
+    cut: "Cor&tar",
+    copy: "&Copiar",
+    paste: "&Pegar",
+    select_all: "Seleccionar t&odo",
+    find: "&Buscar…",
+    bold: "&Negrita",
+    italic: "&Cursiva",
+    underline: "&Subrayado",
+    strike: "&Tachado",
+    bullets: "Lista con &viñetas",
+    numbers: "Lista &numerada",
+    checklist: "Lista de co&mprobación",
+    language: "&Idioma",
+    language_system: "Idioma del &sistema",
+    minimize: "Minimizar",
+    zoom: "Zoom",
+    about_comments: "Aplicación de notas de la suite ofimática AUTEVICO Bureau",
+    check_updates: "Buscar &actualizaciones…",
+};
+
+const PT: Texts = Texts {
+    file: "&Ficheiro",
+    edit: "&Editar",
+    format: "F&ormatar",
+    view: "&Ver",
+    window: "Janela",
+    tools: "&Ferramentas",
+    help: "Aj&uda",
+    about: "&Acerca do AUTEVICO Bureau Notes",
+    settings_macos: "Definições…",
+    options_windows: "&Opções…",
+    preferences_linux: "&Preferências",
+    services: "Serviços",
+    hide: "Ocultar AUTEVICO Bureau Notes",
+    hide_others: "Ocultar outros",
+    show_all: "Mostrar tudo",
+    quit_macos: "Sair do AUTEVICO Bureau Notes",
+    exit_windows: "&Sair",
+    quit_linux: "&Sair",
+    new_page: "&Nova página",
+    new_section: "Nova &secção",
+    new_notebook: "Novo &bloco de notas",
+    import: "&Importar…",
+    export: "&Exportar…",
+    close_window: "Fe&char janela",
+    undo: "&Anular",
+    redo: "&Refazer",
+    cut: "Cor&tar",
+    copy: "&Copiar",
+    paste: "Co&lar",
+    select_all: "Selecionar &tudo",
+    find: "&Procurar…",
+    bold: "&Negrito",
+    italic: "&Itálico",
+    underline: "&Sublinhado",
+    strike: "&Rasurado",
+    bullets: "Lista com &marcas",
+    numbers: "Lista n&umerada",
+    checklist: "Lista de &verificação",
+    language: "&Idioma",
+    language_system: "Idioma do &sistema",
+    minimize: "Minimizar",
+    zoom: "Zoom",
+    about_comments: "Aplicação de notas da suite de escritório AUTEVICO Bureau",
+    check_updates: "Procurar &atualizações…",
 };
 
 /// Returns the texts of a supported language code (English by default).
@@ -265,6 +412,9 @@ pub fn texts(language: &str) -> &'static Texts {
         "de" => &DE,
         "fr" => &FR,
         "nl" => &NL,
+        "it" => &IT,
+        "es" => &ES,
+        "pt" => &PT,
         _ => &EN,
     }
 }
@@ -272,7 +422,15 @@ pub fn texts(language: &str) -> &'static Texts {
 /// Names of the languages, always written in the language itself so users
 /// can find their language even when the interface is in another one.
 const LANGUAGE_NAMES: &[(&str, &str)] =
-    &[("en", "English"), ("de", "Deutsch"), ("fr", "Français"), ("nl", "Nederlands")];
+    &[
+    ("en", "English"),
+    ("de", "Deutsch"),
+    ("fr", "Français"),
+    ("nl", "Nederlands"),
+    ("it", "Italiano"),
+    ("es", "Español"),
+    ("pt", "Português"),
+];
 
 /// Removes the `&` access-key markers on macOS, which has no mnemonics.
 fn label(text: &str) -> String {
@@ -369,6 +527,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, language: &str, preference: &str) -
         // The title of the first menu is replaced by the app name by macOS.
         let app_menu = SubmenuBuilder::new(app, "AUTEVICO Bureau Notes")
             .about_with_text(label(t.about), Some(about))
+            .item(&item(app, "check-updates", t.check_updates, None)?)
             .separator()
             .item(&item(app, "settings", t.settings_macos, Some("Cmd+,"))?)
             .separator()
@@ -391,10 +550,16 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, language: &str, preference: &str) -
             let tools = SubmenuBuilder::new(app, label(t.tools))
                 .item(&item(app, "settings", t.options_windows, None)?)
                 .build()?;
-            help = help.item(&PredefinedMenuItem::about(app, Some(&label(t.about)), Some(about))?);
+            help = help
+                .item(&item(app, "check-updates", t.check_updates, None)?)
+                .separator()
+                .item(&PredefinedMenuItem::about(app, Some(&label(t.about)), Some(about))?);
             menu.append_items(&[&file.build()?, &edit.build()?, &format, &view, &tools, &help.build()?])?;
         } else {
-            help = help.item(&PredefinedMenuItem::about(app, Some(&label(t.about)), Some(about))?);
+            help = help
+                .item(&item(app, "check-updates", t.check_updates, None)?)
+                .separator()
+                .item(&PredefinedMenuItem::about(app, Some(&label(t.about)), Some(about))?);
             menu.append_items(&[&file.build()?, &edit.build()?, &format, &view, &help.build()?])?;
         }
     }

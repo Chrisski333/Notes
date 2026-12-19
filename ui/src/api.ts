@@ -22,6 +22,10 @@ export interface PageUpdate { title?: string; content?: string; pinned?: boolean
 export interface SearchHit { page: PageSummary; notebookTitle: string; sectionTitle: string; snippet: string; }
 export interface TagInfo { name: string; count: number; }
 /** Stored language choice ("system" or a code) and the language in use. */
+/** An available update (desktop only). */
+export interface UpdateInfo { version: string; currentVersion: string; notes: string | null; }
+/** Download progress of an update. */
+export interface UpdateProgress { downloaded: number; total: number | null; }
 export interface LanguageInfo { preference: string; language: string; systemLanguage: string; }
 
 /** All backend calls. Errors arrive as rejected promises with a string. */
@@ -53,6 +57,10 @@ export const api = {
   ensureInitialContent: (language: string) => invoke<boolean>("ensure_initial_content", { language }),
   getLanguage: () => invoke<LanguageInfo>("get_language"),
   setLanguage: (preference: string) => invoke<LanguageInfo>("set_language", { preference }),
+  getAutoUpdate: () => invoke<boolean>("get_auto_update"),
+  setAutoUpdate: (enabled: boolean) => invoke<void>("set_auto_update", { enabled }),
+  checkUpdate: () => invoke<UpdateInfo | null>("check_update"),
+  installUpdate: () => invoke<void>("install_update"),
   listTags: () => invoke<TagInfo[]>("list_tags"),
   search: (query: string) => invoke<SearchHit[]>("search", { query }),
   exportToFile: (path: string) => invoke<void>("export_to_file", { path }),

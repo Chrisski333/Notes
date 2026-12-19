@@ -92,12 +92,21 @@ button, input, select { font: inherit; color: inherit; }
 /* 4. Components ------------------------------------------------------ */
 .brand { display: flex; align-items: center; gap: 10px; padding: 14px 14px 8px; }
 .brand-text { flex: 1; }
+/* UI icon set (ui/icons): sized by the font, coloured by the text. */
+.icon { width: 18px; height: 18px; flex: none; vertical-align: middle; }
+.icon-btn .icon, .toolbar button .icon { width: 20px; height: 20px; }
+.tree .icon.ico { width: 17px; height: 17px; opacity: .85; }
+.tree .twisty .icon { width: 13px; height: 13px; }
+.page-head .icon.pin { width: 14px; height: 14px; color: var(--accent); }
+.chip-x .icon { width: 12px; height: 12px; }
+.toolbar button:not(.mobile-only), .icon-btn:not(.mobile-only) { display: inline-flex; align-items: center; justify-content: center; }
 /* The in-app menu button exists only on platforms without a menu bar. */
-.app-menu-btn { display: none; font-size: 20px; }
-[data-platform="android"] .app-menu-btn, [data-platform="ios"] .app-menu-btn { display: inline-block; }
+.icon-btn.app-menu-btn { display: none; }
+[data-platform="android"] .icon-btn.app-menu-btn, [data-platform="ios"] .icon-btn.app-menu-btn { display: inline-flex; }
 .menu label.choice { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--radius); min-height: var(--control-h); cursor: pointer; }
 .menu label.choice:hover { background: var(--hover); }
 .menu label.choice input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
+.menu .release-notes { max-height: 200px; overflow-y: auto; }
 .menu .about-text { white-space: pre-line; padding: 4px 6px; color: var(--fg-muted); font-size: 13px; }
 .brand .suite { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-muted); }
 .brand .product { font-weight: 700; font-size: 17px; color: var(--brand-navy); }
@@ -119,7 +128,7 @@ button, input, select { font: inherit; color: inherit; }
 .tree .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .tree .book { width: 6px; height: 18px; border-radius: 2px; flex: none; }
-.tree .twisty { width: 12px; color: var(--fg-muted); font-size: 11px; }
+.tree .twisty { width: 14px; display: inline-flex; color: var(--fg-muted); }
 .tree .count { font-size: 12px; opacity: .7; }
 .sidebar-footer { margin-top: auto; padding: 10px 14px; display: flex; gap: 12px; }
 

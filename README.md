@@ -19,14 +19,18 @@ from Apple Notes (pinned notes, checklists, instant search, "Recently Deleted").
 - Light and dark mode; platform-specific look and keyboard shortcuts (Cmd/Ctrl)
 - Adaptive layout: three columns on desktops, two on tablets, one on phones
 - JSON export and import for backups
-- User interface in English, German, French and Dutch. By default the
+- User interface in English, German, French, Dutch, Italian, Spanish and
+  Portuguese. By default the
   system language is used (English if it is not translated). It can be
   changed under Settings (macOS), Tools › Options (Windows), Edit ›
   Preferences (Linux), View › Language (all desktop systems) or the ⋮/⋯ menu
   (Android, iOS/iPadOS)
 - Native, translated menu bar that follows each system's conventions; an
   in-app menu on Android and iOS/iPadOS, which have no menu bar
-- Windows installer in English, German, French and Dutch. It starts in the
+- Built-in update function on Windows, macOS and Linux (AppImage, `.deb`,
+  `.rpm`). Packages are signature-checked before installation
+- Its own UI icon set (`ui/icons/`)
+- Windows installer in the same seven languages. It starts in the
   system language (English otherwise), and the language can be changed in
   the installer
 
@@ -104,8 +108,46 @@ Platform icons are generated from the SVG files in `assets/icon/`:
 scripts/generate-icons.sh
 ```
 
+## Updates
+
+The desktop versions check for updates at start-up (this can be turned off
+in the settings) and from the menu: **Check for Updates…** is in the
+application menu on macOS and in the Help menu on Windows and Linux. An
+update is downloaded only after the user agrees. Its signature is checked
+against the public key built into the application, then it is installed and
+the application restarts. Android and iOS/iPadOS are updated by their app
+stores. Packages built from source, such as the Arch `PKGBUILD`, are updated
+by the system's package manager.
+
+Publishing a release:
+
+1. One time only, create a signing key pair:
+
+   ```bash
+   npx tauri signer generate -w notes-updater.key
+   ```
+
+   In the GitHub repository settings (*Secrets and variables › Actions*), store
+   the private key as secret `TAURI_SIGNING_PRIVATE_KEY` and its password as
+   secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Store the public key
+   (`notes-updater.key.pub`) as variable `UPDATER_PUBKEY`. Keep the private
+   key safe and never commit it.
+2. Raise the version, then push a tag such as `v0.2.0`. The workflow
+   `.github/workflows/release.yml` builds and signs all desktop packages and
+   publishes them, together with the update manifest `latest.json`, as a
+   GitHub release.
+
+## Icon set
+
+All icons of the user interface are in `ui/icons/`, one SVG file per icon,
+drawn on a 24 × 24 grid with 1.75 px round strokes in `currentColor`. They
+take the text colour automatically, so they work in light and dark mode
+alike. Add an icon by placing a new SVG file there and adding its name to
+`IconName` in `ui/src/icons.ts`.
+
 ## Translations
 
+The product names **AUTEVICO Bureau** and **Notes** are never translated.
 All interface texts live in `ui/src/i18n.ts`, with one dictionary per
 language. The native menu texts are in `src-tauri/src/menu.rs`, and the
 installer languages are set in `src-tauri/tauri.conf.json`
@@ -124,6 +166,7 @@ src-tauri/            Tauri application shell, config, icons
 ui/                   HTML, TypeScript and CSS of the user interface
 packaging/            Linux desktop entry, Arch PKGBUILD
 scripts/              icon generation
+ui/icons/             UI icon set (SVG)
 ```
 
 ## License
