@@ -1,0 +1,26 @@
+# PKGBUILD for Arch Linux based distributions (Arch, Manjaro, EndeavourOS...).
+# Builds AUTEVICO Bureau Notes from a source checkout.
+# SPDX-License-Identifier: GPL-3.0-or-later
+pkgname=autevico-notes
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="AUTEVICO Bureau Notes - notebook application"
+arch=('x86_64' 'aarch64')
+license=('GPL-3.0-or-later')
+depends=('webkit2gtk-4.1' 'gtk3')
+makedepends=('rust' 'cargo' 'nodejs' 'npm')
+source=()
+
+build() {
+  cd "$startdir/../.."
+  npm ci
+  npx tauri build --no-bundle
+}
+
+package() {
+  cd "$startdir/../.."
+  install -Dm755 target/release/autevico-notes "$pkgdir/usr/bin/autevico-notes"
+  install -Dm644 assets/icon/notes-icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/autevico-notes.svg"
+  install -Dm644 packaging/linux/autevico-notes.desktop "$pkgdir/usr/share/applications/autevico-notes.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

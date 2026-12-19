@@ -1,0 +1,26 @@
+# Application shell of AUTEVICO Bureau Notes (Tauri 2).
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "autevico-notes"
+description = "AUTEVICO Bureau Notes - notebook application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[lib]
+# The library form is required for the Android and iOS builds.
+name = "autevico_notes_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+notes-core = { path = "../crates/notes-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+serde.workspace = true
+serde_json.workspace = true

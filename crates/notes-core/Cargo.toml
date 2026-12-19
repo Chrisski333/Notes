@@ -1,0 +1,19 @@
+# Core library of AUTEVICO Bureau Notes (no UI, no platform code).
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "notes-core"
+description = "Data model, storage and search engine of AUTEVICO Bureau Notes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+rusqlite.workspace = true
+ammonia.workspace = true
+time.workspace = true
