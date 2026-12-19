@@ -48,6 +48,7 @@ export const api = {
   deletePage: (id: string) => invoke<void>("delete_page", { id }),
   emptyTrash: () => invoke<number>("empty_trash"),
 
+  ensureInitialContent: (language: string) => invoke<boolean>("ensure_initial_content", { language }),
   listTags: () => invoke<TagInfo[]>("list_tags"),
   search: (query: string) => invoke<SearchHit[]>("search", { query }),
   exportToFile: (path: string) => invoke<void>("export_to_file", { path }),

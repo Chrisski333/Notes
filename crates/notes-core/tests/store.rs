@@ -15,9 +15,19 @@ fn setup() -> (Store, String) {
 #[test]
 fn initial_content_is_created_once() {
     let mut s = Store::open_in_memory().unwrap();
-    assert!(s.ensure_initial_content().unwrap());
-    assert!(!s.ensure_initial_content().unwrap());
+    assert!(s.ensure_initial_content("en").unwrap());
+    assert!(!s.ensure_initial_content("en").unwrap());
     assert_eq!(s.list_notebooks().unwrap().len(), 1);
+}
+
+#[test]
+fn initial_content_is_localised() {
+    for (lang, notebook) in [("de", "Mein Notizbuch"), ("fr", "Mon bloc-notes"), ("nl", "Mijn notitieblok"), ("xx", "My Notebook")] {
+        let mut s = Store::open_in_memory().unwrap();
+        s.ensure_initial_content(lang).unwrap();
+        assert_eq!(s.list_notebooks().unwrap()[0].title, notebook);
+        assert_eq!(s.search("AUTEVICO", 10).unwrap().len(), 1);
+    }
 }
 
 #[test]

@@ -19,6 +19,8 @@ from Apple Notes (pinned notes, checklists, instant search, "Recently Deleted").
 - Light and dark mode; platform-specific look and keyboard shortcuts (Cmd/Ctrl)
 - Adaptive layout: three columns on desktops, two on tablets, one on phones
 - JSON export and import for backups
+- User interface in English, German, French and Dutch. The language follows
+  the system setting; any other system language falls back to English
 
 ## Supported platforms
 
@@ -86,6 +88,15 @@ Platform icons are generated from `assets/icon/notes-icon.svg`:
 ```bash
 npx tauri icon assets/icon/notes-icon.svg -o src-tauri/icons
 ```
+
+## Translations
+
+All interface texts live in `ui/src/i18n.ts`, with one dictionary per
+language. TypeScript fails the build if a translation is missing a key or
+has an extra one. The welcome notebook created on first start is translated
+in `crates/notes-core/src/store.rs` (`WelcomeTexts`). To add a language,
+copy the English dictionary, translate it and register it in
+`dictionaries`.
 
 ## Project layout
 

@@ -5,6 +5,8 @@
 
   Layout (desktop / tablet):  sidebar | page list | editor
   Layout (phone):             one column at a time, navigated with "back".
+  Static texts carry data-i18n* attributes and are translated at start-up
+  by ui/src/i18n.ts; the English texts below are only the fallback.
   All dynamic content is created in ui/src/*.ts with DOM APIs (textContent),
   never via innerHTML from user data.
 -->
@@ -19,68 +21,68 @@
   <body>
     <div id="app" data-view="list">
       <!-- Column 1: notebooks, sections, smart folders, tags. -->
-      <nav id="sidebar" aria-label="Notebooks">
+      <nav id="sidebar" aria-label="Notebooks" data-i18n-aria="nav.notebooks">
         <header class="brand">
           <img src="./notes-icon.svg" alt="" width="28" height="28" />
-          <div><div class="suite">AUTEVICO Bureau</div><div class="product">Notes</div></div>
+          <div><div class="suite" data-i18n="suite">AUTEVICO Bureau</div><div class="product" data-i18n="app.name">Notes</div></div>
         </header>
-        <div class="search"><input id="search" type="search" placeholder="Search all notes" aria-label="Search" /></div>
+        <div class="search"><input id="search" type="search" placeholder="Search all notes" aria-label="Search" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.label" /></div>
         <ul id="smart" class="tree"></ul>
-        <div class="group-title">Notebooks <button id="add-notebook" class="icon-btn" title="New notebook" aria-label="New notebook">+</button></div>
+        <div class="group-title"><span data-i18n="nav.notebooks">Notebooks</span> <button id="add-notebook" class="icon-btn" title="New notebook" aria-label="New notebook" data-i18n-title="notebook.new" data-i18n-aria="notebook.new">+</button></div>
         <ul id="notebooks" class="tree"></ul>
-        <div class="group-title">Tags</div>
+        <div class="group-title" data-i18n="nav.tags">Tags</div>
         <ul id="tags" class="tree"></ul>
         <footer class="sidebar-footer">
-          <button id="export" class="link-btn">Export…</button>
-          <button id="import" class="link-btn">Import…</button>
+          <button id="export" class="link-btn" data-i18n="export">Export…</button>
+          <button id="import" class="link-btn" data-i18n="import">Import…</button>
         </footer>
       </nav>
 
       <!-- Column 2: pages of the selected section / folder / search. -->
-      <section id="pagelist" aria-label="Pages">
+      <section id="pagelist" aria-label="Pages" data-i18n-aria="list.pages">
         <header class="column-header">
-          <button id="back-to-sidebar" class="icon-btn mobile-only" aria-label="Back">‹</button>
-          <h2 id="list-title">Notes</h2>
-          <button id="add-page" class="icon-btn primary" title="New page (Ctrl+N)" aria-label="New page">✎</button>
+          <button id="back-to-sidebar" class="icon-btn mobile-only" aria-label="Back" data-i18n-aria="action.back">‹</button>
+          <h2 id="list-title" data-i18n="list.notes">Notes</h2>
+          <button id="add-page" class="icon-btn primary" title="New page (Ctrl+N)" aria-label="New page" data-i18n-title="page.newShortcut" data-i18n-aria="page.new">✎</button>
         </header>
         <ul id="pages"></ul>
         <div id="list-footer"></div>
       </section>
 
       <!-- Column 3: the editor. -->
-      <main id="editor-pane" aria-label="Editor">
+      <main id="editor-pane" aria-label="Editor" data-i18n-aria="editor.label">
         <header class="column-header toolbar" id="toolbar">
-          <button id="back-to-list" class="icon-btn mobile-only" aria-label="Back">‹</button>
-          <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
-          <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-          <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-          <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+          <button id="back-to-list" class="icon-btn mobile-only" aria-label="Back" data-i18n-aria="action.back">‹</button>
+          <button data-cmd="bold" title="Bold (Ctrl+B)" data-i18n-title="toolbar.bold"><b>B</b></button>
+          <button data-cmd="italic" title="Italic (Ctrl+I)" data-i18n-title="toolbar.italic"><i>I</i></button>
+          <button data-cmd="underline" title="Underline (Ctrl+U)" data-i18n-title="toolbar.underline"><u>U</u></button>
+          <button data-cmd="strikeThrough" title="Strikethrough" data-i18n-title="toolbar.strike"><s>S</s></button>
           <span class="sep"></span>
-          <select id="block-style" title="Paragraph style" aria-label="Paragraph style">
-            <option value="p">Body</option>
-            <option value="h1">Title</option>
-            <option value="h2">Heading</option>
-            <option value="h3">Subheading</option>
-            <option value="pre">Monospaced</option>
-            <option value="blockquote">Quote</option>
+          <select id="block-style" title="Paragraph style" aria-label="Paragraph style" data-i18n-title="toolbar.style" data-i18n-aria="toolbar.style">
+            <option value="p" data-i18n="style.body">Body</option>
+            <option value="h1" data-i18n="style.title">Title</option>
+            <option value="h2" data-i18n="style.heading">Heading</option>
+            <option value="h3" data-i18n="style.subheading">Subheading</option>
+            <option value="pre" data-i18n="style.mono">Monospaced</option>
+            <option value="blockquote" data-i18n="style.quote">Quote</option>
           </select>
-          <button data-cmd="insertUnorderedList" title="Bulleted list">•≡</button>
-          <button data-cmd="insertOrderedList" title="Numbered list">1≡</button>
-          <button id="checklist" title="Checklist (Ctrl+Shift+L)">☑</button>
-          <button id="highlight" title="Highlight">🖍</button>
-          <button id="table" title="Insert table">▦</button>
-          <button id="link" title="Insert link">🔗</button>
+          <button data-cmd="insertUnorderedList" title="Bulleted list" data-i18n-title="toolbar.bullets">•≡</button>
+          <button data-cmd="insertOrderedList" title="Numbered list" data-i18n-title="toolbar.numbers">1≡</button>
+          <button id="checklist" title="Checklist (Ctrl+Shift+L)" data-i18n-title="toolbar.checklist">☑</button>
+          <button id="highlight" title="Highlight" data-i18n-title="toolbar.highlight">🖍</button>
+          <button id="table" title="Insert table" data-i18n-title="toolbar.table">▦</button>
+          <button id="link" title="Insert link" data-i18n-title="toolbar.link">🔗</button>
           <span class="spacer"></span>
-          <button id="pin" title="Pin page" aria-pressed="false">📌</button>
-          <button id="page-menu" title="More">⋯</button>
+          <button id="pin" title="Pin page" data-i18n-title="page.pinTitle" aria-pressed="false">📌</button>
+          <button id="page-menu" title="More" data-i18n-title="page.more">⋯</button>
         </header>
         <div id="editor-scroll">
-          <div id="empty-state">Select or create a page.</div>
+          <div id="empty-state" data-i18n="editor.empty">Select or create a page.</div>
           <article id="page" hidden>
             <div class="meta" id="page-meta"></div>
-            <input id="page-title" class="title" placeholder="Title" aria-label="Page title" />
+            <input id="page-title" class="title" placeholder="Title" aria-label="Page title" data-i18n-placeholder="editor.titlePlaceholder" data-i18n-aria="editor.titleLabel" />
             <div id="page-tags" class="tags-row"></div>
-            <div id="editor" contenteditable="true" spellcheck="true" aria-label="Page content"></div>
+            <div id="editor" contenteditable="true" spellcheck="true" aria-label="Page content" data-i18n-aria="editor.contentLabel"></div>
           </article>
         </div>
       </main>

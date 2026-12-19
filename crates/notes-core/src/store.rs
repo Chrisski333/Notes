@@ -153,26 +153,25 @@ impl Store {
 
     /// Creates a welcome notebook on the very first start, so new users do
     /// not face an empty window. Returns `true` if content was created.
-    pub fn ensure_initial_content(&mut self) -> Result<bool> {
+    ///
+    /// `language` is an ISO 639-1 code (`"en"`, `"de"`, `"fr"`, `"nl"`) chosen
+    /// by the user interface from the system settings; unknown codes fall
+    /// back to English. The texts are compile-time constants and are run
+    /// through the normal sanitiser like any other content.
+    pub fn ensure_initial_content(&mut self, language: &str) -> Result<bool> {
         let count: i64 = self.conn.query_row("SELECT COUNT(*) FROM notebooks", [], |r| r.get(0))?;
         if count > 0 {
             return Ok(false);
         }
-        let nb = self.create_notebook("My Notebook", None)?;
-        let sec = self.create_section(&nb.id, "Quick Notes", None)?;
-        let page = self.create_page(&sec.id, "Welcome to Notes")?;
+        let w = WelcomeTexts::for_language(language);
+        let nb = self.create_notebook(w.notebook, None)?;
+        let sec = self.create_section(&nb.id, w.section, None)?;
+        let page = self.create_page(&sec.id, w.title)?;
+        let items: String = w.items.iter().map(|i| format!("<li>{i}</li>")).collect();
         self.update_page(
             &page.id,
             PageUpdate {
-                content: Some(
-                    "<p>Welcome to <b>AUTEVICO Bureau Notes</b>.</p>\
-                     <ul class=\"checklist\">\
-                     <li>Create notebooks, sections and pages in the sidebar</li>\
-                     <li>Format text with the toolbar or keyboard shortcuts</li>\
-                     <li>Pin important pages and find everything with search</li>\
-                     </ul>"
-                        .into(),
-                ),
+                content: Some(format!("<p>{}</p><ul class=\"checklist\">{items}</ul>", w.intro)),
                 ..Default::default()
             },
         )?;
@@ -803,5 +802,66 @@ impl Store {
         }
         tx.commit()?;
         Ok(())
+    }
+}
+
+/// Localised texts of the welcome content created on first start.
+struct WelcomeTexts {
+    notebook: &'static str,
+    section: &'static str,
+    title: &'static str,
+    intro: &'static str,
+    items: [&'static str; 3],
+}
+
+impl WelcomeTexts {
+    /// Returns the texts for `language` (ISO 639-1), English by default.
+    fn for_language(language: &str) -> Self {
+        match language {
+            "de" => WelcomeTexts {
+                notebook: "Mein Notizbuch",
+                section: "Schnelle Notizen",
+                title: "Willkommen bei Notizen",
+                intro: "Willkommen bei <b>AUTEVICO Bureau Notizen</b>.",
+                items: [
+                    "Notizbücher, Abschnitte und Seiten in der Seitenleiste anlegen",
+                    "Text mit der Symbolleiste oder Tastenkürzeln formatieren",
+                    "Wichtige Seiten anheften und alles über die Suche finden",
+                ],
+            },
+            "fr" => WelcomeTexts {
+                notebook: "Mon bloc-notes",
+                section: "Notes rapides",
+                title: "Bienvenue dans Notes",
+                intro: "Bienvenue dans <b>AUTEVICO Bureau Notes</b>.",
+                items: [
+                    "Créez des blocs-notes, des sections et des pages dans la barre latérale",
+                    "Mettez le texte en forme avec la barre d’outils ou les raccourcis clavier",
+                    "Épinglez les pages importantes et retrouvez tout grâce à la recherche",
+                ],
+            },
+            "nl" => WelcomeTexts {
+                notebook: "Mijn notitieblok",
+                section: "Snelle notities",
+                title: "Welkom bij Notities",
+                intro: "Welkom bij <b>AUTEVICO Bureau Notities</b>.",
+                items: [
+                    "Maak notitieblokken, secties en pagina’s in de zijbalk",
+                    "Maak tekst op met de werkbalk of sneltoetsen",
+                    "Maak belangrijke pagina’s vast en vind alles met de zoekfunctie",
+                ],
+            },
+            _ => WelcomeTexts {
+                notebook: "My Notebook",
+                section: "Quick Notes",
+                title: "Welcome to Notes",
+                intro: "Welcome to <b>AUTEVICO Bureau Notes</b>.",
+                items: [
+                    "Create notebooks, sections and pages in the sidebar",
+                    "Format text with the toolbar or keyboard shortcuts",
+                    "Pin important pages and find everything with search",
+                ],
+            },
+        }
     }
 }

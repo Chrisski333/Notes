@@ -16,6 +16,7 @@
 import { api, type Notebook, type PageSummary, type Page, type Section } from "./api";
 import { Editor } from "./editor";
 import { applyPlatform, usesMetaKey } from "./platform";
+import { applyTranslations, language, t } from "./i18n";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
 // ----------------------------------------------------------------------
@@ -40,6 +41,11 @@ const state = {
 };
 
 const platform = applyPlatform();
+applyTranslations();
+// Show the shortcut modifier users know on their platform (⌘ on Apple).
+if (usesMetaKey(platform)) {
+  for (const e of document.querySelectorAll<HTMLElement>("[title]")) e.title = e.title.replace(/(Ctrl|Strg)\+/g, "⌘");
+}
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const editor = new Editor($("editor"));
 
@@ -53,10 +59,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 /** Shows a short, non-blocking message at the bottom of the window. */
 function toast(msg: string): void {
-  const t = $("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  window.setTimeout(() => t.classList.remove("show"), 2500);
+  const box = $("toast");
+  box.textContent = msg;
+  box.classList.add("show");
+  window.setTimeout(() => box.classList.remove("show"), 2500);
 }
 
 /** Runs an async action and reports errors as toast instead of crashing. */
@@ -113,7 +119,7 @@ function askText(title: string, initial = ""): Promise<string | null> {
     const label = el("div", "menu-title", title);
     const input = el("input");
     input.value = initial;
-    const ok = el("button", "primary", "OK");
+    const ok = el("button", "primary", t("action.ok"));
     const done = (v: string | null) => { hideMenu(); resolve(v); };
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") done(input.value.trim());
@@ -135,7 +141,7 @@ function confirmAction(title: string, label: string): Promise<boolean> {
     const menu = $("menu");
     menu.replaceChildren(el("div", "menu-title", title));
     const yes = el("button", "danger", label);
-    const no = el("button", "", "Cancel");
+    const no = el("button", "", t("action.cancel"));
     yes.addEventListener("click", () => { hideMenu(); resolve(true); });
     no.addEventListener("click", () => { hideMenu(); resolve(false); });
     menu.append(yes, no);
@@ -187,8 +193,8 @@ function treeItem(label: string, src: ListSource, opts: { color?: string; icon?:
 function renderSidebar(): void {
   const smart = $("smart");
   smart.replaceChildren(
-    treeItem("All Notes", { kind: "all" }, { icon: "🗒" }),
-    treeItem("Recently Deleted", { kind: "trash" }, { icon: "🗑" }),
+    treeItem(t("nav.allNotes"), { kind: "all" }, { icon: "🗒" }),
+    treeItem(t("nav.recentlyDeleted"), { kind: "trash" }, { icon: "🗑" }),
   );
 
   const list = $("notebooks");
@@ -214,10 +220,10 @@ function renderSidebar(): void {
       item.addEventListener("contextmenu", (e) => { e.preventDefault(); sectionMenu(sec, e.clientX, e.clientY); });
       list.appendChild(item);
     }
-    const add = el("li", "add", "+ Section");
+    const add = el("li", "add", t("section.add"));
     add.style.paddingInlineStart = "24px";
     add.addEventListener("click", () => void guard(async () => {
-      const title = await askText("New section");
+      const title = await askText(t("section.new"));
       if (title === null) return;
       const sec = await api.createSection(nb.id, title);
       await loadSidebar();
@@ -229,12 +235,12 @@ function renderSidebar(): void {
 
 function notebookMenu(nb: Notebook, x: number, y: number): void {
   showMenu(x, y, [
-    { label: "Rename…", action: () => void guard(async () => {
-      const t = await askText("Rename notebook", nb.title);
-      if (t) { await api.updateNotebook(nb.id, t); await loadSidebar(); }
+    { label: t("action.rename"), action: () => void guard(async () => {
+      const name = await askText(t("notebook.rename"), nb.title);
+      if (name) { await api.updateNotebook(nb.id, name); await loadSidebar(); }
     }) },
-    { label: "Delete notebook…", danger: true, action: () => void guard(async () => {
-      if (!(await confirmAction(`Delete “${nb.title}” and all its pages?`, "Delete"))) return;
+    { label: t("notebook.delete"), danger: true, action: () => void guard(async () => {
+      if (!(await confirmAction(t("confirm.deleteWithPages", { title: nb.title }), t("action.delete")))) return;
       await api.deleteNotebook(nb.id);
       await loadSidebar();
       await selectSource({ kind: "all" });
@@ -244,12 +250,12 @@ function notebookMenu(nb: Notebook, x: number, y: number): void {
 
 function sectionMenu(sec: Section, x: number, y: number): void {
   showMenu(x, y, [
-    { label: "Rename…", action: () => void guard(async () => {
-      const t = await askText("Rename section", sec.title);
-      if (t) { await api.updateSection(sec.id, t); await loadSidebar(); }
+    { label: t("action.rename"), action: () => void guard(async () => {
+      const name = await askText(t("section.rename"), sec.title);
+      if (name) { await api.updateSection(sec.id, name); await loadSidebar(); }
     }) },
-    { label: "Delete section…", danger: true, action: () => void guard(async () => {
-      if (!(await confirmAction(`Delete “${sec.title}” and all its pages?`, "Delete"))) return;
+    { label: t("section.delete"), danger: true, action: () => void guard(async () => {
+      if (!(await confirmAction(t("confirm.deleteWithPages", { title: sec.title }), t("action.delete")))) return;
       await api.deleteSection(sec.id);
       await loadSidebar();
       await selectSource({ kind: "all" });
@@ -260,9 +266,9 @@ function sectionMenu(sec: Section, x: number, y: number): void {
 async function renderTags(): Promise<void> {
   const ul = $("tags");
   ul.replaceChildren();
-  for (const t of await api.listTags()) {
-    const li = treeItem(`#${t.name}`, { kind: "tag", tag: t.name });
-    li.appendChild(el("span", "count", String(t.count)));
+  for (const info of await api.listTags()) {
+    const li = treeItem(`#${info.name}`, { kind: "tag", tag: info.name });
+    li.appendChild(el("span", "count", String(info.count)));
     ul.appendChild(li);
   }
 }
@@ -289,25 +295,25 @@ async function loadPages(): Promise<void> {
   ($("add-page") as HTMLButtonElement).disabled = src.kind === "trash";
 
   if (src.kind === "search") {
-    title.textContent = `Search: ${src.query}`;
+    title.textContent = t("list.search", { query: src.query });
     const hits = await api.search(src.query);
     state.pages = hits.map((h) => h.page);
     for (const h of hits) ul.appendChild(pageItem(h.page, `${h.notebookTitle} › ${h.sectionTitle}`, h.snippet));
-    if (!hits.length) ul.appendChild(el("li", "empty", "No results"));
+    if (!hits.length) ul.appendChild(el("li", "empty", t("list.noResults")));
     return;
   }
   switch (src.kind) {
     case "section": title.textContent = src.section.title; state.pages = await api.listPages(src.section.id); break;
-    case "all": title.textContent = "All Notes"; state.pages = await api.recentPages(); break;
-    case "trash": title.textContent = "Recently Deleted"; state.pages = await api.trashedPages(); break;
+    case "all": title.textContent = t("nav.allNotes"); state.pages = await api.recentPages(); break;
+    case "trash": title.textContent = t("nav.recentlyDeleted"); state.pages = await api.trashedPages(); break;
     case "tag": title.textContent = `#${src.tag}`; state.pages = await api.pagesWithTag(src.tag); break;
   }
   for (const p of state.pages) ul.appendChild(pageItem(p));
-  if (!state.pages.length) ul.appendChild(el("li", "empty", src.kind === "trash" ? "Trash is empty" : "No pages"));
+  if (!state.pages.length) ul.appendChild(el("li", "empty", src.kind === "trash" ? t("list.trashEmpty") : t("list.noPages")));
   if (src.kind === "trash" && state.pages.length) {
-    const b = el("button", "link-btn danger", "Empty trash");
+    const b = el("button", "link-btn danger", t("trash.empty"));
     b.addEventListener("click", () => void guard(async () => {
-      if (!(await confirmAction("Permanently delete all pages in the trash?", "Delete all"))) return;
+      if (!(await confirmAction(t("trash.confirm"), t("trash.confirmButton")))) return;
       await api.emptyTrash();
       await loadPages();
     }));
@@ -325,7 +331,7 @@ function pageItem(p: PageSummary, context?: string, snippet?: string): HTMLLIEle
   li.tabIndex = 0;
   const head = el("div", "page-head");
   if (p.pinned) head.appendChild(el("span", "pin", "📌"));
-  head.appendChild(el("span", "page-title", p.title || "New page"));
+  head.appendChild(el("span", "page-title", p.title || t("page.new")));
   li.appendChild(head);
   const sub = el("div", "page-sub");
   sub.appendChild(el("span", "date", shortFmt.format(p.updatedAt)));
@@ -349,8 +355,8 @@ function pageItem(p: PageSummary, context?: string, snippet?: string): HTMLLIEle
 function pageMenu(p: PageSummary, x: number, y: number): void {
   if (p.deletedAt !== null) {
     showMenu(x, y, [
-      { label: "Restore", action: () => void guard(async () => { await api.restorePage(p.id); await loadPages(); }) },
-      { label: "Delete permanently", danger: true, action: () => void guard(async () => {
+      { label: t("page.restore"), action: () => void guard(async () => { await api.restorePage(p.id); await loadPages(); }) },
+      { label: t("page.deletePermanently"), danger: true, action: () => void guard(async () => {
         await api.deletePage(p.id); closePage(); await loadPages();
       }) },
     ]);
@@ -360,17 +366,17 @@ function pageMenu(p: PageSummary, x: number, y: number): void {
   for (const nb of state.notebooks)
     for (const s of state.sections.get(nb.id) ?? [])
       if (s.id !== p.sectionId)
-        moveTargets.push({ label: `Move to ${nb.title} › ${s.title}`, action: () => void guard(async () => {
+        moveTargets.push({ label: t("page.moveTo", { target: `${nb.title} › ${s.title}` }), action: () => void guard(async () => {
           await api.movePage(p.id, s.id); await loadPages();
         }) });
   showMenu(x, y, [
-    { label: p.pinned ? "Unpin" : "Pin", action: () => void guard(async () => {
+    { label: p.pinned ? t("page.unpin") : t("page.pin"), action: () => void guard(async () => {
       await api.updatePage(p.id, { pinned: !p.pinned }); await loadPages();
       if (state.page?.id === p.id) await openPage(p.id);
     }) },
-    { label: "Duplicate", action: () => void guard(async () => { await api.duplicatePage(p.id); await loadPages(); }) },
+    { label: t("page.duplicate"), action: () => void guard(async () => { await api.duplicatePage(p.id); await loadPages(); }) },
     ...moveTargets,
-    { label: "Delete", danger: true, action: () => void guard(async () => {
+    { label: t("action.delete"), danger: true, action: () => void guard(async () => {
       await api.trashPage(p.id); if (state.page?.id === p.id) closePage(); await loadPages();
     }) },
   ]);
@@ -451,16 +457,16 @@ function renderPageTags(): void {
   row.replaceChildren();
   const page = state.page;
   if (!page) return;
-  for (const t of page.tags) {
-    const chip = el("span", "chip", `#${t}`);
+  for (const tag of page.tags) {
+    const chip = el("span", "chip", `#${tag}`);
     const x = el("button", "chip-x", "×");
-    x.title = "Remove tag";
-    x.addEventListener("click", () => void guard(() => setTags(page.tags.filter((o) => o !== t))));
+    x.title = t("tag.remove");
+    x.addEventListener("click", () => void guard(() => setTags(page.tags.filter((o) => o !== tag))));
     chip.appendChild(x);
     row.appendChild(chip);
   }
   const input = el("input", "tag-input");
-  input.placeholder = "+ tag";
+  input.placeholder = t("tag.add");
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && input.value.trim()) void guard(() => setTags([...page.tags, input.value]));
   });
@@ -482,8 +488,8 @@ async function newPage(): Promise<void> {
   if (state.source.kind === "section") section = state.source.section;
   else for (const nb of state.notebooks) { section ??= state.sections.get(nb.id)?.[0]; }
   if (!section) {
-    const nb = state.notebooks[0] ?? (await api.createNotebook("My Notebook"));
-    section = await api.createSection(nb.id, "Quick Notes");
+    const nb = state.notebooks[0] ?? (await api.createNotebook(t("notebook.default")));
+    section = await api.createSection(nb.id, t("section.quickNotes"));
     await loadSidebar();
   }
   const page = await api.createPage(section.id);
@@ -509,7 +515,7 @@ $("highlight").addEventListener("mousedown", (e) => e.preventDefault());
 $("highlight").addEventListener("click", (e) => {
   const colors = ["yellow", "green", "blue", "pink", "orange"] as const;
   showMenu((e as MouseEvent).clientX, (e as MouseEvent).clientY + 16,
-    colors.map((c) => ({ label: c[0].toUpperCase() + c.slice(1), action: () => editor.highlight(c) })));
+    colors.map((c) => ({ label: t(`color.${c}`), action: () => editor.highlight(c) })));
 });
 $("table").addEventListener("click", () => editor.insertTable());
 $("link").addEventListener("mousedown", (e) => e.preventDefault());
@@ -517,7 +523,7 @@ $("link").addEventListener("click", () => void guard(async () => {
   // Remember the selection, the popover input takes the focus.
   const sel = window.getSelection();
   const range = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
-  const url = await askText("Link address");
+  const url = await askText(t("toolbar.linkPrompt"));
   if (!url) return;
   if (range) { sel!.removeAllRanges(); sel!.addRange(range); }
   editor.insertLink(url);
@@ -535,10 +541,10 @@ $("page-menu").addEventListener("click", (e) => {
 });
 $("add-page").addEventListener("click", () => void guard(newPage));
 $("add-notebook").addEventListener("click", () => void guard(async () => {
-  const title = await askText("New notebook");
+  const title = await askText(t("notebook.new"));
   if (title === null) return;
   const nb = await api.createNotebook(title);
-  await api.createSection(nb.id, "New Section");
+  await api.createSection(nb.id, t("section.default"));
   state.expanded.add(nb.id);
   await loadSidebar();
 }));
@@ -556,12 +562,12 @@ $("search").addEventListener("input", (e) => {
 // Import / export use the native file dialogs.
 $("export").addEventListener("click", () => void guard(async () => {
   await flushSave();
-  const path = await save({ defaultPath: "notes-backup.json", filters: [{ name: "Notes backup", extensions: ["json"] }] });
-  if (path) { await api.exportToFile(path); toast("Export complete"); }
+  const path = await save({ defaultPath: t("backup.filename"), filters: [{ name: t("backup.filter"), extensions: ["json"] }] });
+  if (path) { await api.exportToFile(path); toast(t("export.done")); }
 }));
 $("import").addEventListener("click", () => void guard(async () => {
-  const path = await open({ multiple: false, filters: [{ name: "Notes backup", extensions: ["json"] }] });
-  if (typeof path === "string") { await api.importFromFile(path); await loadSidebar(); await loadPages(); toast("Import complete"); }
+  const path = await open({ multiple: false, filters: [{ name: t("backup.filter"), extensions: ["json"] }] });
+  if (typeof path === "string") { await api.importFromFile(path); await loadSidebar(); await loadPages(); toast(t("import.done")); }
 }));
 
 // ----------------------------------------------------------------------
@@ -592,6 +598,8 @@ window.addEventListener("beforeunload", () => void flushSave());
 // ----------------------------------------------------------------------
 
 void guard(async () => {
+  // First start: create the welcome notebook in the user's language.
+  await api.ensureInitialContent(language);
   await loadSidebar();
   await selectSource({ kind: "all" });
   if (state.pages[0] && window.innerWidth >= 700) await openPage(state.pages[0].id);

@@ -178,6 +178,13 @@ fn search(state: State<AppState>, query: String) -> CmdResult<Vec<SearchHit>> {
     with_store(&state, |s| s.search(&query, 200))
 }
 
+/// Creates the localised welcome content on the very first start. Called by
+/// the UI, which knows the system language on every platform.
+#[tauri::command]
+fn ensure_initial_content(state: State<AppState>, language: String) -> CmdResult<bool> {
+    with_store(&state, |s| s.ensure_initial_content(&language))
+}
+
 /// Writes a JSON backup to `path`. The path comes from the native "save"
 /// dialog, i.e. it was chosen by the user.
 #[tauri::command]
@@ -213,7 +220,6 @@ pub fn run() {
             //   Android/iOS: the private app sandbox.
             let dir = app.path().app_data_dir()?;
             let mut store = Store::open(dir.join("notes.sqlite3"))?;
-            store.ensure_initial_content()?;
             // Housekeeping: remove pages that stayed in the trash too long.
             store.purge_trash(notes_core::store::TRASH_RETENTION_DAYS)?;
             app.manage(AppState { store: Mutex::new(store) });
@@ -224,7 +230,7 @@ pub fn run() {
             list_sections, create_section, update_section, move_section, delete_section, reorder_sections,
             list_pages, recent_pages, trashed_pages, pages_with_tag, get_page, create_page, update_page,
             move_page, duplicate_page, trash_page, restore_page, delete_page, empty_trash, reorder_pages,
-            list_tags, search, export_to_file, import_from_file,
+            list_tags, search, ensure_initial_content, export_to_file, import_from_file,
         ])
         .run(tauri::generate_context!())
         .expect("error while running AUTEVICO Bureau Notes");
