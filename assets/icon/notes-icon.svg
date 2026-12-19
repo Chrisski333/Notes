@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AUTEVICO Bureau Notes - application icon. SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1024" height="1024" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 1000000 1000000"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+>
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .fil1 {fill:white}
+    .fil0 {fill:url(#id0)}
+   ]]>
+  </style>
+  <linearGradient id="id0" gradientUnits="userSpaceOnUse" x1="146405.3" y1="146487.9" x2="853512.1" y2="853594.7">
+   <stop offset="0" style="stop-opacity:1; stop-color:#003366"/>
+   <stop offset="1" style="stop-opacity:1; stop-color:#006699"/>
+  </linearGradient>
+ </defs>
+ <g id="Ebene_x0020_1">
+  <path id="Background" class="fil0" d="M249958.7 41.3l750000 0 0 750000c0,138071.1 -111928.7,250000 -250000,250000l-750000 0 0 -750000c0,-138071.3 111928.7,-250000 250000,-250000z"/>
+  <polygon id="Letter_x0020_N" class="fil1" points="824958.7,250041.3 899958.7,250041.3 899958.7,700041.3 899958.7,750041.3 824958.7,750041.3 687458.8,525041.3 624958.7,422768.5 624958.7,750041.3 549958.7,750041.3 549958.7,250041.3 624958.7,250041.3 762458.8,475041.3 824958.7,577313.9 "/>
+  <g id="_526213917216">
+   <g>
+    <rect class="fil1" x="99958.7" y="250041.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="262541.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="262541.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="262541.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="250041.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="250041.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="250041.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="301916.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="314416.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="314416.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="314416.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="301916.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="301916.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="301916.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="353166.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="365666.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="365666.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="365666.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="353166.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="353166.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="353266.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="404616.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="417116.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="417116.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="417116.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="404616.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="404616.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="404616.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="455866.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="468366.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="468366.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="468366.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="455866.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="455866.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="455866.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="507216.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="519716.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="519716.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="519716.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="507216.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="507216.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="507216.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="558266.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="570766.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="570766.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="570766.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="558266.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="558266.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="558266.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="609616.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="622116.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="622116.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="622116.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="609616.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="609616.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="609616.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="660866.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="673366.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="673366.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="673366.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="660866.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="660866.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="660866.3" width="50000" height="25000"/>
+   </g>
+   <g>
+    <rect class="fil1" x="99958.7" y="712541.3" width="50000" height="25000"/>
+    <rect class="fil1" x="149958.7" y="725041.3" width="50000" height="25000"/>
+    <rect class="fil1" x="249958.7" y="725041.3" width="50000" height="25000"/>
+    <rect class="fil1" x="349958.7" y="725041.3" width="50000" height="25000"/>
+    <rect class="fil1" x="199958.7" y="712541.3" width="50000" height="25000"/>
+    <rect class="fil1" x="299958.7" y="712541.3" width="50000" height="25000"/>
+    <rect class="fil1" x="399958.7" y="712541.3" width="50000" height="25000"/>
+   </g>
+  </g>
+ </g>
+</svg>

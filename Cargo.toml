@@ -1,0 +1,36 @@
+# AUTEVICO Bureau Notes - Cargo workspace.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The workspace is split in two crates:
+#   * `crates/notes-core` - platform independent, UI-free business logic
+#     (data model, persistence, search, HTML sanitising). It is fully unit
+#     tested and can be reused by other AUTEVICO Bureau applications.
+#   * `src-tauri`         - the thin application shell that exposes the core
+#     to the web based user interface through Tauri commands.
+[workspace]
+resolver = "2"
+members = ["crates/notes-core", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["AUTEVICO Bureau contributors"]
+rust-version = "1.80"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+ammonia = "4"
+time = { version = "0.3", features = ["formatting", "serde"] }
+
+[profile.release]
+# Favour runtime speed and small binaries for the shipped application.
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true
+panic = "abort"

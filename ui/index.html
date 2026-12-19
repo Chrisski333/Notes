@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  Main window of AUTEVICO Bureau Notes.
+
+  Layout (desktop / tablet):  sidebar | page list | editor
+  Layout (phone):             one column at a time, navigated with "back".
+  All dynamic content is created in ui/src/*.ts with DOM APIs (textContent),
+  never via innerHTML from user data.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AUTEVICO Bureau Notes</title>
+    <link rel="icon" href="./notes-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" data-view="list">
+      <!-- Column 1: notebooks, sections, smart folders, tags. -->
+      <nav id="sidebar" aria-label="Notebooks">
+        <header class="brand">
+          <img src="./notes-icon.svg" alt="" width="28" height="28" />
+          <div><div class="suite">AUTEVICO Bureau</div><div class="product">Notes</div></div>
+        </header>
+        <div class="search"><input id="search" type="search" placeholder="Search all notes" aria-label="Search" /></div>
+        <ul id="smart" class="tree"></ul>
+        <div class="group-title">Notebooks <button id="add-notebook" class="icon-btn" title="New notebook" aria-label="New notebook">+</button></div>
+        <ul id="notebooks" class="tree"></ul>
+        <div class="group-title">Tags</div>
+        <ul id="tags" class="tree"></ul>
+        <footer class="sidebar-footer">
+          <button id="export" class="link-btn">Export…</button>
+          <button id="import" class="link-btn">Import…</button>
+        </footer>
+      </nav>
+
+      <!-- Column 2: pages of the selected section / folder / search. -->
+      <section id="pagelist" aria-label="Pages">
+        <header class="column-header">
+          <button id="back-to-sidebar" class="icon-btn mobile-only" aria-label="Back">‹</button>
+          <h2 id="list-title">Notes</h2>
+          <button id="add-page" class="icon-btn primary" title="New page (Ctrl+N)" aria-label="New page">✎</button>
+        </header>
+        <ul id="pages"></ul>
+        <div id="list-footer"></div>
+      </section>
+
+      <!-- Column 3: the editor. -->
+      <main id="editor-pane" aria-label="Editor">
+        <header class="column-header toolbar" id="toolbar">
+          <button id="back-to-list" class="icon-btn mobile-only" aria-label="Back">‹</button>
+          <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+          <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+          <span class="sep"></span>
+          <select id="block-style" title="Paragraph style" aria-label="Paragraph style">
+            <option value="p">Body</option>
+            <option value="h1">Title</option>
+            <option value="h2">Heading</option>
+            <option value="h3">Subheading</option>
+            <option value="pre">Monospaced</option>
+            <option value="blockquote">Quote</option>
+          </select>
+          <button data-cmd="insertUnorderedList" title="Bulleted list">•≡</button>
+          <button data-cmd="insertOrderedList" title="Numbered list">1≡</button>
+          <button id="checklist" title="Checklist (Ctrl+Shift+L)">☑</button>
+          <button id="highlight" title="Highlight">🖍</button>
+          <button id="table" title="Insert table">▦</button>
+          <button id="link" title="Insert link">🔗</button>
+          <span class="spacer"></span>
+          <button id="pin" title="Pin page" aria-pressed="false">📌</button>
+          <button id="page-menu" title="More">⋯</button>
+        </header>
+        <div id="editor-scroll">
+          <div id="empty-state">Select or create a page.</div>
+          <article id="page" hidden>
+            <div class="meta" id="page-meta"></div>
+            <input id="page-title" class="title" placeholder="Title" aria-label="Page title" />
+            <div id="page-tags" class="tags-row"></div>
+            <div id="editor" contenteditable="true" spellcheck="true" aria-label="Page content"></div>
+          </article>
+        </div>
+      </main>
+    </div>
+    <div id="menu" class="menu" hidden role="menu"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

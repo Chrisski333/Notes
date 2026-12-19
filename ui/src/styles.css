@@ -1,0 +1,226 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Stylesheet of AUTEVICO Bureau Notes.
+ *
+ * Colour scheme: derived from the application icon
+ *   navy   #003366  (icon gradient start)  -> primary / sidebar
+ *   petrol #006699  (icon gradient end)    -> accent, selection
+ *   white  #ffffff  (icon foreground)      -> paper
+ * plus the document palette of the icon (baby blue #6699ff, orange #ff6600)
+ * for highlights and focus states.
+ *
+ * Structure:
+ *   1. design tokens (light / dark)
+ *   2. platform adaptations (data-platform on <html>)
+ *   3. layout of the three columns
+ *   4. components
+ *   5. editor content
+ *   6. responsive phone layout
+ */
+
+/* 1. Design tokens --------------------------------------------------- */
+:root {
+  --brand-navy: #003366;
+  --brand-petrol: #006699;
+  --brand-sky: #6699ff;
+  --brand-orange: #ff6600;
+  --brand-gradient: linear-gradient(135deg, var(--brand-navy), var(--brand-petrol));
+
+  --bg: #ffffff;
+  --bg-list: #f5f8fb;
+  --bg-sidebar: #eaf0f6;
+  --fg: #14212e;
+  --fg-muted: #5b6b7b;
+  --border: #d5dee8;
+  --accent: var(--brand-petrol);
+  --accent-fg: #ffffff;
+  --selection: #d6e8f3;
+  --hover: rgba(0, 51, 102, 0.07);
+
+  --font: system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", "DejaVu Sans Mono", monospace;
+  --radius: 6px;
+  --control-h: 30px;
+  --sidebar-w: 250px;
+  --list-w: 300px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101a24;
+    --bg-list: #0d1620;
+    --bg-sidebar: #0a1a2b;
+    --fg: #e4ecf3;
+    --fg-muted: #93a6b8;
+    --border: #22344a;
+    --accent: #3a9fd6;
+    --selection: #123d5c;
+    --hover: rgba(102, 153, 255, 0.10);
+  }
+}
+
+/* 2. Platform adaptations -------------------------------------------- */
+/* Windows 11 / Fluent: Segoe UI Variable, slightly rounder controls. */
+[data-platform="windows"] { --font: "Segoe UI Variable Text", "Segoe UI", sans-serif; --radius: 4px; }
+/* macOS 26: SF Pro, compact sidebar, larger window corner feel. */
+[data-platform="macos"] { --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; --radius: 8px; --control-h: 28px; }
+/* iOS / iPadOS: touch-friendly 44pt targets (Apple HIG). */
+[data-platform="ios"] { --font: -apple-system, "SF Pro Text", sans-serif; --radius: 10px; --control-h: 44px; }
+/* Android 16 / Material: Roboto, 48dp touch targets. */
+[data-platform="android"] { --font: Roboto, "Google Sans", sans-serif; --radius: 12px; --control-h: 48px; }
+/* Linux (GNOME, KDE, ...): use the desktop font. */
+[data-platform="linux"] { --font: Cantarell, "Noto Sans", "Ubuntu", "DejaVu Sans", sans-serif; --radius: 6px; }
+
+/* 3. Layout ---------------------------------------------------------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font); }
+button, input, select { font: inherit; color: inherit; }
+#app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) var(--list-w) 1fr;
+  height: 100vh;
+  /* Respect notches and rounded screen corners on phones. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#sidebar { background: var(--bg-sidebar); border-inline-end: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+#pagelist { background: var(--bg-list); border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+#editor-pane { display: flex; flex-direction: column; min-width: 0; }
+#editor-scroll { flex: 1; overflow-y: auto; }
+
+/* 4. Components ------------------------------------------------------ */
+.brand { display: flex; align-items: center; gap: 10px; padding: 14px 14px 8px; }
+.brand .suite { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-muted); }
+.brand .product { font-weight: 700; font-size: 17px; color: var(--brand-navy); }
+@media (prefers-color-scheme: dark) { .brand .product { color: #fff; } }
+
+.search { padding: 6px 12px 10px; }
+.search input, .menu input, .tag-input {
+  width: 100%; height: var(--control-h); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); padding: 0 10px; outline: none;
+}
+.search input:focus, .menu input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-sky) 35%, transparent); }
+
+.group-title { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--fg-muted); letter-spacing: .05em; }
+.tree { list-style: none; margin: 0; padding: 0 6px; }
+.tree li { display: flex; align-items: center; gap: 8px; min-height: var(--control-h); padding: 0 8px; border-radius: var(--radius); cursor: default; user-select: none; }
+.tree li:hover { background: var(--hover); }
+.tree li.active { background: var(--accent); color: var(--accent-fg); }
+.tree li.add { color: var(--fg-muted); font-size: 13px; }
+.tree .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.tree .book { width: 6px; height: 18px; border-radius: 2px; flex: none; }
+.tree .twisty { width: 12px; color: var(--fg-muted); font-size: 11px; }
+.tree .count { font-size: 12px; opacity: .7; }
+.sidebar-footer { margin-top: auto; padding: 10px 14px; display: flex; gap: 12px; }
+
+.column-header { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.column-header h2 { flex: 1; margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar { flex-wrap: wrap; background: var(--bg); }
+.toolbar button, .toolbar select, .icon-btn {
+  min-width: var(--control-h); height: var(--control-h); border: 1px solid transparent; border-radius: var(--radius);
+  background: transparent; cursor: pointer; padding: 0 6px;
+}
+.toolbar select { border-color: var(--border); background: var(--bg); }
+.toolbar button:hover, .icon-btn:hover { background: var(--hover); }
+.toolbar button[aria-pressed="true"] { background: var(--selection); }
+.icon-btn.primary { background: var(--brand-gradient); color: #fff; }
+.icon-btn:disabled { opacity: .4; }
+.sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+.spacer { flex: 1; }
+.link-btn { background: none; border: none; color: var(--accent); cursor: pointer; padding: 4px 0; }
+.danger { color: #c62828 !important; }
+.mobile-only { display: none; }
+
+#pages { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; }
+#pages li { padding: 9px 10px; border-radius: var(--radius); margin-bottom: 2px; cursor: default; border-inline-start: 3px solid transparent; }
+#pages li:hover { background: var(--hover); }
+#pages li.active { background: var(--selection); border-inline-start-color: var(--accent); }
+#pages li.empty { color: var(--fg-muted); text-align: center; padding-top: 40px; }
+.page-head { display: flex; gap: 6px; font-weight: 600; }
+.page-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin { font-size: 11px; }
+.page-sub { display: flex; gap: 8px; font-size: 12.5px; color: var(--fg-muted); }
+.page-sub .date { flex: none; }
+.page-sub .preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-sub mark { background: color-mix(in srgb, var(--brand-orange) 30%, transparent); color: inherit; border-radius: 2px; }
+.context { font-size: 11.5px; color: var(--accent); margin-top: 2px; }
+#list-footer { padding: 8px 12px; }
+
+.menu {
+  position: fixed; z-index: 10; min-width: 220px; max-width: 320px; padding: 6px; display: flex; flex-direction: column; gap: 4px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  box-shadow: 0 12px 32px rgba(0, 20, 40, .22);
+}
+.menu[hidden] { display: none; }
+.menu button { text-align: start; border: none; background: none; padding: 7px 10px; border-radius: var(--radius); cursor: pointer; min-height: var(--control-h); }
+.menu button:hover, .menu button:focus { background: var(--hover); outline: none; }
+.menu button.primary { background: var(--accent); color: #fff; text-align: center; }
+.menu-title { font-weight: 600; padding: 4px 6px; }
+
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--brand-navy); color: #fff; padding: 8px 16px; border-radius: 20px; transition: transform .2s; pointer-events: none; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* 5. Editor content -------------------------------------------------- */
+#empty-state { color: var(--fg-muted); text-align: center; margin-top: 30vh; }
+#page { max-width: 860px; margin: 0 auto; padding: 24px 40px 120px; }
+.meta { color: var(--fg-muted); font-size: 12px; text-align: center; margin-bottom: 10px; }
+.title { width: 100%; border: none; outline: none; background: transparent; font-size: 28px; font-weight: 700; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.tags-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 16px; }
+.chip { background: var(--selection); color: var(--fg); border-radius: 12px; padding: 2px 4px 2px 10px; font-size: 12.5px; display: inline-flex; align-items: center; }
+.chip-x { border: none; background: none; cursor: pointer; color: var(--fg-muted); padding: 0 4px; }
+.tag-input { width: 110px; height: 24px; border-style: dashed; font-size: 12.5px; }
+
+#editor { outline: none; min-height: 50vh; font-size: 15px; line-height: 1.6; caret-color: var(--accent); }
+#editor h1 { font-size: 24px; margin: .6em 0 .3em; color: var(--brand-navy); }
+#editor h2 { font-size: 19px; margin: .6em 0 .3em; color: var(--brand-petrol); }
+#editor h3 { font-size: 16px; margin: .6em 0 .3em; }
+@media (prefers-color-scheme: dark) { #editor h1, #editor h2 { color: #8cc4ee; } }
+#editor p { margin: 0 0 .4em; }
+#editor a { color: var(--accent); }
+#editor blockquote { margin: .5em 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--brand-sky); color: var(--fg-muted); }
+#editor pre, #editor code { font-family: var(--font-mono); background: var(--bg-list); border-radius: 4px; }
+#editor pre { padding: 10px 12px; white-space: pre-wrap; }
+#editor img { max-width: 100%; border-radius: var(--radius); }
+#editor table { border-collapse: collapse; margin: .6em 0; min-width: 50%; }
+#editor th, #editor td { border: 1px solid var(--border); padding: 6px 10px; min-width: 60px; vertical-align: top; }
+#editor th { background: var(--bg-list); text-align: start; }
+#editor hr { border: none; border-top: 1px solid var(--border); }
+/* Checklists (Apple Notes style round boxes in the brand colour). */
+#editor ul.checklist { list-style: none; padding-inline-start: 0; }
+#editor ul.checklist > li { position: relative; padding-inline-start: 28px; min-height: 22px; }
+#editor ul.checklist > li::before {
+  content: ""; position: absolute; inset-inline-start: 2px; top: 3px; width: 16px; height: 16px;
+  border: 1.5px solid var(--fg-muted); border-radius: 50%; cursor: pointer;
+}
+#editor ul.checklist > li.checked::before { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
+#editor ul.checklist > li.checked { color: var(--fg-muted); text-decoration: line-through; }
+/* Highlighter colours. */
+.hl-yellow { background: #fff176; } .hl-green { background: #b9f6ca; } .hl-blue { background: #b3d4ff; }
+.hl-pink { background: #ffc1e3; } .hl-orange { background: #ffcc99; }
+mark[class^="hl-"] { color: #14212e; border-radius: 2px; }
+
+/* 6. Responsive layout ----------------------------------------------- */
+/* Tablets in portrait / narrow windows: hide the sidebar behind "back". */
+@media (max-width: 1000px) {
+  #app { grid-template-columns: var(--list-w) 1fr; }
+  #app #sidebar { display: none; }
+  #app[data-view="sidebar"] { grid-template-columns: var(--sidebar-w) 1fr; }
+  #app[data-view="sidebar"] #sidebar { display: flex; }
+  #app[data-view="sidebar"] #editor-pane { display: none; }
+  #back-to-sidebar { display: inline-block; }
+}
+/* Phones: exactly one column visible, like Apple Notes on iPhone. */
+@media (max-width: 700px) {
+  #app, #app[data-view="sidebar"] { grid-template-columns: 1fr; }
+  #app > * { display: none !important; }
+  #app[data-view="sidebar"] #sidebar,
+  #app[data-view="list"] #pagelist,
+  #app[data-view="editor"] #editor-pane { display: flex !important; }
+  .mobile-only { display: inline-block; }
+  #page { padding: 16px 16px 120px; }
+  .toolbar { overflow-x: auto; flex-wrap: nowrap; }
+  .toolbar > * { flex: none; }
+  .toolbar select { min-width: 120px; }
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AUTEVICO Bureau Notes
+GenericName=Notes
+Comment=Create, edit and organise notes
+Exec=autevico-notes
+Icon=autevico-notes
+Categories=Office;Utility;
+Keywords=notes;notebook;onenote;
