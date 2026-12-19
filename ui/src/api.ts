@@ -21,6 +21,8 @@ export interface Page {
 export interface PageUpdate { title?: string; content?: string; pinned?: boolean; tags?: string[]; }
 export interface SearchHit { page: PageSummary; notebookTitle: string; sectionTitle: string; snippet: string; }
 export interface TagInfo { name: string; count: number; }
+/** Stored language choice ("system" or a code) and the language in use. */
+export interface LanguageInfo { preference: string; language: string; systemLanguage: string; }
 
 /** All backend calls. Errors arrive as rejected promises with a string. */
 export const api = {
@@ -49,6 +51,8 @@ export const api = {
   emptyTrash: () => invoke<number>("empty_trash"),
 
   ensureInitialContent: (language: string) => invoke<boolean>("ensure_initial_content", { language }),
+  getLanguage: () => invoke<LanguageInfo>("get_language"),
+  setLanguage: (preference: string) => invoke<LanguageInfo>("set_language", { preference }),
   listTags: () => invoke<TagInfo[]>("list_tags"),
   search: (query: string) => invoke<SearchHit[]>("search", { query }),
   exportToFile: (path: string) => invoke<void>("export_to_file", { path }),

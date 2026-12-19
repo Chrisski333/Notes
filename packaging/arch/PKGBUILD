@@ -2,7 +2,7 @@
 # Builds AUTEVICO Bureau Notes from a source checkout.
 # SPDX-License-Identifier: GPL-3.0-or-later
 pkgname=autevico-notes
-pkgver=0.1.0
+pkgver=0.1.2
 pkgrel=1
 pkgdesc="AUTEVICO Bureau Notes - notebook application"
 arch=('x86_64' 'aarch64')

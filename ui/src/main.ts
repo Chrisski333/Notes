@@ -16,7 +16,9 @@
 import { api, type Notebook, type PageSummary, type Page, type Section } from "./api";
 import { Editor } from "./editor";
 import { applyPlatform, usesMetaKey } from "./platform";
-import { applyTranslations, language, t } from "./i18n";
+import { applyTranslations, language, languageNames, languages, setLanguage, t } from "./i18n";
+import { listen } from "@tauri-apps/api/event";
+import { getVersion } from "@tauri-apps/api/app";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
 // ----------------------------------------------------------------------
@@ -41,13 +43,22 @@ const state = {
 };
 
 const platform = applyPlatform();
-applyTranslations();
-// Show the shortcut modifier users know on their platform (⌘ on Apple).
-if (usesMetaKey(platform)) {
-  for (const e of document.querySelectorAll<HTMLElement>("[title]")) e.title = e.title.replace(/(Ctrl|Strg)\+/g, "⌘");
+/** True where the native menu bar exists (it owns the global shortcuts). */
+const hasNativeMenu = platform !== "android" && platform !== "ios";
+
+/** Translates the static texts and adapts shortcut hints to the platform. */
+function applyUiTexts(): void {
+  applyTranslations();
+  // Show the shortcut modifier users know on their platform (⌘ on Apple).
+  if (usesMetaKey(platform)) {
+    for (const e of document.querySelectorAll<HTMLElement>("[title]")) e.title = e.title.replace(/(Ctrl|Strg)\+/g, "⌘");
+  }
+  // Android's overflow menu uses a vertical ellipsis, Apple a horizontal one.
+  $("app-menu").textContent = platform === "android" ? "⋮" : "⋯";
 }
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const editor = new Editor($("editor"));
+applyUiTexts(); // first pass with the web view language; refined at start-up
 
 /** Creates an element with optional class and text (never HTML). */
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -75,8 +86,9 @@ async function guard(fn: () => Promise<unknown>): Promise<void> {
   }
 }
 
-const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-const shortFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "short" });
+/** Date formats in the language of the interface (not of the web view). */
+const dateFmt = () => new Intl.DateTimeFormat(language(), { dateStyle: "medium", timeStyle: "short" });
+const shortFmt = () => new Intl.DateTimeFormat(language(), { dateStyle: "short" });
 
 /** Switches the visible column on phones ("sidebar" | "list" | "editor"). */
 function setView(view: "sidebar" | "list" | "editor"): void {
@@ -334,7 +346,7 @@ function pageItem(p: PageSummary, context?: string, snippet?: string): HTMLLIEle
   head.appendChild(el("span", "page-title", p.title || t("page.new")));
   li.appendChild(head);
   const sub = el("div", "page-sub");
-  sub.appendChild(el("span", "date", shortFmt.format(p.updatedAt)));
+  sub.appendChild(el("span", "date", shortFmt().format(p.updatedAt)));
   const prev = el("span", "preview");
   if (snippet) {
     snippet.split("\u0002").forEach((part, i) => {
@@ -448,7 +460,7 @@ function closePage(): void {
 
 function renderMeta(): void {
   if (!state.page) return;
-  $("page-meta").textContent = dateFmt.format(state.page.updatedAt);
+  $("page-meta").textContent = dateFmt().format(state.page.updatedAt);
 }
 
 /** Renders the tag chips under the title, plus an inline "add tag" input. */
@@ -579,27 +591,147 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") hideMenu();
   if (!mod) return;
   const k = e.key.toLowerCase();
-  if (k === "n" && !e.shiftKey) { e.preventDefault(); void guard(newPage); }
-  else if (k === "f" && e.shiftKey) { e.preventDefault(); ($("search") as HTMLInputElement).focus(); }
-  else if (k === "l" && e.shiftKey) { e.preventDefault(); editor.toggleChecklist(); }
+  // On desktop these shortcuts are accelerators of the native menu, which
+  // sends a "menu-action" event; handling them here too would run them twice.
+  if (!hasNativeMenu && k === "n" && !e.shiftKey) { e.preventDefault(); void guard(newPage); }
+  else if (!hasNativeMenu && k === "f" && e.shiftKey) { e.preventDefault(); ($("search") as HTMLInputElement).focus(); }
+  else if (!hasNativeMenu && k === "l" && e.shiftKey) { e.preventDefault(); editor.toggleChecklist(); }
   else if (k === "s") { e.preventDefault(); void guard(flushSave); } // habit: explicit save
   else if (/^[1-3]$/.test(k) && e.altKey) { e.preventDefault(); editor.setBlock(`h${k}`); }
 });
 document.addEventListener("click", (e) => {
   const menu = $("menu");
-  if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest("#highlight,#page-menu")) hideMenu();
+  // A menu item may already have replaced the popover content (e.g. with the
+  // settings); its click target is then detached and must not close it.
+  if (!(e.target as Node).isConnected) return;
+  if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as HTMLElement).closest("#highlight,#page-menu,#app-menu")) hideMenu();
 });
 // Never lose edits when the window is hidden or closed (mobile backgrounding).
 document.addEventListener("visibilitychange", () => { if (document.hidden) void guard(flushSave); });
 window.addEventListener("beforeunload", () => void flushSave());
 
 // ----------------------------------------------------------------------
+// Settings, about, menus
+// ----------------------------------------------------------------------
+
+/** Shows the settings popover (currently: the interface language). */
+async function showSettings(): Promise<void> {
+  const info = await api.getLanguage();
+  const menu = $("menu");
+  menu.replaceChildren(el("div", "menu-title", t("settings.title")), el("div", "about-text", t("settings.language")));
+  // The "system" entry names the language it currently resolves to.
+  const systemName = languageNames[info.systemLanguage as keyof typeof languageNames] ?? languageNames.en;
+  const choices: [string, string][] = [
+    ["system", t("settings.languageSystem", { name: systemName })],
+    ...languages.map((l): [string, string] => [l, languageNames[l]]),
+  ];
+  for (const [value, text] of choices) {
+    const label = el("label", "choice");
+    const radio = el("input");
+    radio.type = "radio";
+    radio.name = "language";
+    radio.value = value;
+    radio.checked = info.preference === value;
+    radio.addEventListener("change", () => void guard(async () => {
+      hideMenu();
+      await flushSave();
+      // The backend stores the choice, rebuilds the native menu and emits
+      // "language-changed", which reloads the interface (see below).
+      await api.setLanguage(value);
+    }));
+    label.append(radio, el("span", "", text));
+    menu.appendChild(label);
+  }
+  menu.hidden = false;
+  menu.style.left = `${Math.max(8, window.innerWidth / 2 - 150)}px`;
+  menu.style.top = "20%";
+}
+
+/** Shows version and license information (mobile; desktop uses the native About). */
+async function showAbout(): Promise<void> {
+  let version = "";
+  try { version = await getVersion(); } catch { /* plain browser */ }
+  const menu = $("menu");
+  menu.replaceChildren(el("div", "menu-title", t("about.title")), el("div", "about-text", t("about.text", { version })));
+  const ok = el("button", "primary", t("action.ok"));
+  ok.addEventListener("click", hideMenu);
+  menu.appendChild(ok);
+  menu.hidden = false;
+  menu.style.left = `${Math.max(8, window.innerWidth / 2 - 150)}px`;
+  menu.style.top = "20%";
+}
+
+/** Creates a section in the current notebook (or the first one). */
+async function newSection(): Promise<void> {
+  const nbId = state.source.kind === "section" ? state.source.section.notebookId : state.notebooks[0]?.id;
+  if (!nbId) return;
+  const title = await askText(t("section.new"));
+  if (title === null) return;
+  const sec = await api.createSection(nbId, title);
+  state.expanded.add(nbId);
+  await loadSidebar();
+  await selectSource({ kind: "section", section: sec });
+}
+
+/**
+ * Actions of the native menu (desktop) and of the in-app menu (mobile).
+ * The ids match those in src-tauri/src/menu.rs.
+ */
+const menuActions: Record<string, () => void> = {
+  "new-page": () => void guard(newPage),
+  "new-section": () => void guard(newSection),
+  "new-notebook": () => $("add-notebook").click(),
+  "import": () => $("import").click(),
+  "export": () => $("export").click(),
+  "find": () => { setView("sidebar"); ($("search") as HTMLInputElement).focus(); },
+  "settings": () => void guard(showSettings),
+  "about": () => void guard(showAbout),
+  "format-bold": () => editor.exec("bold"),
+  "format-italic": () => editor.exec("italic"),
+  "format-underline": () => editor.exec("underline"),
+  "format-strike": () => editor.exec("strikeThrough"),
+  "format-bullets": () => editor.exec("insertUnorderedList"),
+  "format-numbers": () => editor.exec("insertOrderedList"),
+  "format-checklist": () => editor.toggleChecklist(),
+};
+
+// In-app menu for Android and iOS/iPadOS.
+$("app-menu").addEventListener("click", (e) => {
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  showMenu(r.left, r.bottom + 4, [
+    { label: t("page.new"), action: menuActions["new-page"] },
+    { label: t("section.new"), action: menuActions["new-section"] },
+    { label: t("notebook.new"), action: menuActions["new-notebook"] },
+    { label: t("import"), action: menuActions["import"] },
+    { label: t("export"), action: menuActions["export"] },
+    { label: t("settings.open"), action: menuActions["settings"] },
+    { label: t("about.title"), action: menuActions["about"] },
+  ]);
+});
+
+// ----------------------------------------------------------------------
 // Start-up
 // ----------------------------------------------------------------------
 
 void guard(async () => {
+  // The backend decides the language (stored choice or system language).
+  try {
+    setLanguage((await api.getLanguage()).language);
+    applyUiTexts();
+  } catch (e) {
+    console.warn("language query failed, using the web view language", e);
+  }
+  // Events from the native menu and language changes (desktop and mobile).
+  try {
+    await listen<string>("menu-action", (ev) => menuActions[ev.payload]?.());
+    // Simplest robust way to re-translate every text: reload the interface.
+    // Pending edits were saved before the language was changed.
+    await listen("language-changed", () => window.location.reload());
+  } catch (e) {
+    console.warn("event listeners unavailable", e);
+  }
   // First start: create the welcome notebook in the user's language.
-  await api.ensureInitialContent(language);
+  await api.ensureInitialContent(language());
   await loadSidebar();
   await selectSource({ kind: "all" });
   if (state.pages[0] && window.innerWidth >= 700) await openPage(state.pages[0].id);

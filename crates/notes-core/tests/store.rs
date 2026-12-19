@@ -154,3 +154,12 @@ fn file_database_persists() {
     assert_eq!(s.list_notebooks().unwrap()[0].title, "Persist");
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn settings_roundtrip() {
+    let mut s = Store::open_in_memory().unwrap();
+    assert_eq!(s.get_setting("language").unwrap(), None);
+    s.set_setting("language", "de").unwrap();
+    s.set_setting("language", "nl").unwrap();
+    assert_eq!(s.get_setting("language").unwrap().as_deref(), Some("nl"));
+}

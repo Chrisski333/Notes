@@ -24,7 +24,10 @@
       <nav id="sidebar" aria-label="Notebooks" data-i18n-aria="nav.notebooks">
         <header class="brand">
           <img src="./notes-icon.svg" alt="" width="28" height="28" />
-          <div><div class="suite" data-i18n="suite">AUTEVICO Bureau</div><div class="product" data-i18n="app.name">Notes</div></div>
+          <div class="brand-text"><div class="suite" data-i18n="suite">AUTEVICO Bureau</div><div class="product" data-i18n="app.name">Notes</div></div>
+          <!-- In-app menu: only shown on Android and iOS/iPadOS, which have no
+               menu bar. Desktop systems use the native menu (src-tauri/src/menu.rs). -->
+          <button id="app-menu" class="icon-btn app-menu-btn" title="Menu" aria-label="Menu" data-i18n-title="menu.label" data-i18n-aria="menu.label">⋯</button>
         </header>
         <div class="search"><input id="search" type="search" placeholder="Search all notes" aria-label="Search" data-i18n-placeholder="search.placeholder" data-i18n-aria="search.label" /></div>
         <ul id="smart" class="tree"></ul>

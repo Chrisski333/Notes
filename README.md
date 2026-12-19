@@ -19,8 +19,16 @@ from Apple Notes (pinned notes, checklists, instant search, "Recently Deleted").
 - Light and dark mode; platform-specific look and keyboard shortcuts (Cmd/Ctrl)
 - Adaptive layout: three columns on desktops, two on tablets, one on phones
 - JSON export and import for backups
-- User interface in English, German, French and Dutch. The language follows
-  the system setting; any other system language falls back to English
+- User interface in English, German, French and Dutch. By default the
+  system language is used (English if it is not translated). It can be
+  changed under Settings (macOS), Tools › Options (Windows), Edit ›
+  Preferences (Linux), View › Language (all desktop systems) or the ⋮/⋯ menu
+  (Android, iOS/iPadOS)
+- Native, translated menu bar that follows each system's conventions; an
+  in-app menu on Android and iOS/iPadOS, which have no menu bar
+- Windows installer in English, German, French and Dutch. It starts in the
+  system language (English otherwise), and the language can be changed in
+  the installer
 
 ## Supported platforms
 
@@ -48,7 +56,7 @@ general network or file-system access.
 
 ## Building
 
-Requirements: Rust (stable), Node.js 22+, and the
+Requirements: Rust (stable, 1.97 or newer), Node.js 26 (LTS) or newer, and the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
 
 ```bash
@@ -64,7 +72,7 @@ npx tauri build
 ```
 
 `npx tauri build` produces `.deb`, `.rpm` and AppImage packages on Linux,
-NSIS and MSI installers on Windows, and `.app` and `.dmg` on macOS.
+an NSIS installer on Windows, and `.app` and `.dmg` on macOS.
 Arch based distributions can use `packaging/arch/PKGBUILD`.
 
 Mobile builds:
@@ -83,16 +91,25 @@ Tests for the core library:
 cargo test -p notes-core
 ```
 
-Platform icons are generated from `assets/icon/notes-icon.svg`:
+Platform icons are generated from the SVG files in `assets/icon/`:
+
+| File | Used for |
+|---|---|
+| `notes-icon.svg` | Windows, Linux, in-app logo (original artwork) |
+| `notes-icon-macos.svg` | macOS: rounded square on Apple's 1024 px icon grid |
+| `notes-icon-ios.svg` | iOS/iPadOS: opaque full-bleed square (the system rounds the corners) |
+| `notes-icon-android-*.svg` | Android adaptive icon (background, foreground and monochrome layers) |
 
 ```bash
-npx tauri icon assets/icon/notes-icon.svg -o src-tauri/icons
+scripts/generate-icons.sh
 ```
 
 ## Translations
 
 All interface texts live in `ui/src/i18n.ts`, with one dictionary per
-language. TypeScript fails the build if a translation is missing a key or
+language. The native menu texts are in `src-tauri/src/menu.rs`, and the
+installer languages are set in `src-tauri/tauri.conf.json`
+(`bundle.windows.nsis.languages`). TypeScript fails the build if a translation is missing a key or
 has an extra one. The welcome notebook created on first start is translated
 in `crates/notes-core/src/store.rs` (`WelcomeTexts`). To add a language,
 copy the English dictionary, translate it and register it in
@@ -106,6 +123,7 @@ crates/notes-core/    data model, storage, search, sanitising (+ tests)
 src-tauri/            Tauri application shell, config, icons
 ui/                   HTML, TypeScript and CSS of the user interface
 packaging/            Linux desktop entry, Arch PKGBUILD
+scripts/              icon generation
 ```
 
 ## License

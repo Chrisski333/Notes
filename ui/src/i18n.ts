@@ -3,8 +3,9 @@
 // Internationalisation of the user interface.
 //
 // Supported languages: English (fallback), German, French and Dutch.
-// The language is taken from the operating system (navigator.languages),
-// so the application follows the user's system settings on every platform.
+// By default the language of the operating system is used (English if it
+// is not translated); the user can choose another one in the settings. The
+// choice is stored by the backend, which also localises the native menu.
 //
 // Usage:
 //   * in TypeScript: t("key") or t("key", { name: value }) for placeholders
@@ -18,6 +19,13 @@
 // exactly the same keys as English.
 
 const en = {
+  "menu.label": "Menu",
+  "settings.title": "Settings",
+  "settings.open": "Settings…",
+  "settings.language": "Language",
+  "settings.languageSystem": "System language ({name})",
+  "about.title": "About",
+  "about.text": "AUTEVICO Bureau Notes {version}\nLicensed under the GNU General Public License, version 3 or later.",
   // Sidebar
   "suite": "AUTEVICO Bureau",
   "app.name": "Notes",
@@ -112,6 +120,13 @@ export type Key = keyof typeof en;
 type Dictionary = Record<Key, string>;
 
 const de: Dictionary = {
+  "menu.label": "Menü",
+  "settings.title": "Einstellungen",
+  "settings.open": "Einstellungen …",
+  "settings.language": "Sprache",
+  "settings.languageSystem": "Systemsprache ({name})",
+  "about.title": "Über",
+  "about.text": "AUTEVICO Bureau Notizen {version}\nLizenziert unter der GNU General Public License, Version 3 oder neuer.",
   "suite": "AUTEVICO Bureau",
   "app.name": "Notizen",
   "search.placeholder": "Alle Notizen durchsuchen",
@@ -194,6 +209,13 @@ const de: Dictionary = {
 };
 
 const fr: Dictionary = {
+  "menu.label": "Menu",
+  "settings.title": "Réglages",
+  "settings.open": "Réglages…",
+  "settings.language": "Langue",
+  "settings.languageSystem": "Langue du système ({name})",
+  "about.title": "À propos",
+  "about.text": "AUTEVICO Bureau Notes {version}\nSous licence GNU General Public License, version 3 ou ultérieure.",
   "suite": "AUTEVICO Bureau",
   "app.name": "Notes",
   "search.placeholder": "Rechercher…",
@@ -276,6 +298,13 @@ const fr: Dictionary = {
 };
 
 const nl: Dictionary = {
+  "menu.label": "Menu",
+  "settings.title": "Instellingen",
+  "settings.open": "Instellingen…",
+  "settings.language": "Taal",
+  "settings.languageSystem": "Systeemtaal ({name})",
+  "about.title": "Over",
+  "about.text": "AUTEVICO Bureau Notities {version}\nGelicentieerd onder de GNU General Public License, versie 3 of later.",
   "suite": "AUTEVICO Bureau",
   "app.name": "Notities",
   "search.placeholder": "Zoeken in alle notities",
@@ -361,9 +390,19 @@ const nl: Dictionary = {
 const dictionaries = { en, de, fr, nl } as const;
 export type Language = keyof typeof dictionaries;
 
+/** Language codes with a translation, in display order. */
+export const languages = Object.keys(dictionaries) as Language[];
+
+/** Names of the languages, each written in the language itself. */
+export const languageNames: Record<Language, string> = {
+  en: "English", de: "Deutsch", fr: "Français", nl: "Nederlands",
+};
+
 /**
- * Picks the first system language we have a translation for, e.g.
- * "de-AT" -> "de", "nl-BE" -> "nl". Falls back to English.
+ * Best guess from the web view, used only until the backend has answered
+ * (and in a plain browser during development). The backend decides the
+ * real language with notes_core::i18n::resolve_language, which also takes
+ * the user's manual choice into account.
  */
 function detectLanguage(): Language {
   const prefs = navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -374,9 +413,19 @@ function detectLanguage(): Language {
   return "en";
 }
 
-/** The active language, fixed for the lifetime of the window. */
-export const language: Language = detectLanguage();
-const dict: Dictionary = dictionaries[language];
+let current: Language = detectLanguage();
+let dict: Dictionary = dictionaries[current];
+
+/** The language currently in use. */
+export function language(): Language {
+  return current;
+}
+
+/** Switches the language; unknown codes fall back to English. */
+export function setLanguage(code: string): void {
+  current = code in dictionaries ? (code as Language) : "en";
+  dict = dictionaries[current];
+}
 
 /**
  * Returns the translation of `key`, with `{name}` placeholders replaced by
@@ -389,7 +438,7 @@ export function t(key: Key, params: Record<string, string> = {}): string {
 
 /** Applies the language attributes and translates the static HTML. */
 export function applyTranslations(root: ParentNode = document): void {
-  document.documentElement.lang = language;
+  document.documentElement.lang = current;
   const fill = (attr: string, apply: (el: HTMLElement, text: string) => void) => {
     for (const el of root.querySelectorAll<HTMLElement>(`[${attr}]`)) {
       apply(el, t(el.getAttribute(attr) as Key));

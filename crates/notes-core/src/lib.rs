@@ -11,6 +11,7 @@
 // * [`sanitize`] - a strict allow-list HTML sanitiser that is applied to every
 //                  piece of rich text before it is stored or rendered.
 // * [`error`]    - the single error type used across the crate.
+// * [`i18n`]     - choice of the user interface language.
 //
 // The organisational structure is inspired by Microsoft OneNote
 // (notebook -> section -> page) while the everyday workflow borrows from
@@ -27,6 +28,7 @@
 //! Core logic of AUTEVICO Bureau Notes.
 
 pub mod error;
+pub mod i18n;
 pub mod model;
 pub mod sanitize;
 pub mod store;

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Additions to the generated Info.plist of the macOS and iOS bundles
+  (merged automatically by Tauri).
+  CFBundleLocalizations tells macOS/iOS which languages the app supports.
+  Without it the system would show its own parts of the app (e.g. the
+  "Services" menu, standard dialogs) in English only.
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>de</string>
+    <string>fr</string>
+    <string>nl</string>
+  </array>
+  <key>CFBundleAllowMixedLocalizations</key>
+  <true/>
+</dict>
+</plist>

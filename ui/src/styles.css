@@ -91,6 +91,14 @@ button, input, select { font: inherit; color: inherit; }
 
 /* 4. Components ------------------------------------------------------ */
 .brand { display: flex; align-items: center; gap: 10px; padding: 14px 14px 8px; }
+.brand-text { flex: 1; }
+/* The in-app menu button exists only on platforms without a menu bar. */
+.app-menu-btn { display: none; font-size: 20px; }
+[data-platform="android"] .app-menu-btn, [data-platform="ios"] .app-menu-btn { display: inline-block; }
+.menu label.choice { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--radius); min-height: var(--control-h); cursor: pointer; }
+.menu label.choice:hover { background: var(--hover); }
+.menu label.choice input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--accent); }
+.menu .about-text { white-space: pre-line; padding: 4px 6px; color: var(--fg-muted); font-size: 13px; }
 .brand .suite { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-muted); }
 .brand .product { font-weight: 700; font-size: 17px; color: var(--brand-navy); }
 @media (prefers-color-scheme: dark) { .brand .product { color: #fff; } }

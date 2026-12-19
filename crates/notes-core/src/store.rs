@@ -93,6 +93,13 @@ const MIGRATIONS: &[&str] = &[
         INSERT INTO pages_fts(rowid, title, plain_text) VALUES (new.rowid, new.title, new.plain_text);
     END;
     "#,
+    // Version 2: key/value table for user preferences (e.g. the language).
+    r#"
+    CREATE TABLE settings (
+        key         TEXT PRIMARY KEY,
+        value       TEXT NOT NULL
+    );
+    "#,
 ];
 
 /// Handle to the notes database.
@@ -136,7 +143,8 @@ impl Store {
 
     /// Upgrades the schema to the newest version inside one transaction.
     fn migrate(&mut self) -> Result<()> {
-        let version: usize = self.conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        let version: i64 = self.conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        let version = usize::try_from(version).unwrap_or(0);
         if version >= MIGRATIONS.len() {
             return Ok(());
         }
@@ -176,6 +184,28 @@ impl Store {
             },
         )?;
         Ok(true)
+    }
+
+    // ------------------------------------------------------------------
+    // Settings
+    // ------------------------------------------------------------------
+
+    /// Reads a user preference. Returns `None` if it was never set.
+    pub fn get_setting(&self, key: &str) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0))
+            .optional()?)
+    }
+
+    /// Stores a user preference (insert or replace).
+    pub fn set_setting(&mut self, key: &str, value: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO settings (key, value) VALUES (?1, ?2)
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            params![key, value],
+        )?;
+        Ok(())
     }
 
     // ------------------------------------------------------------------

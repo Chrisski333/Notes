@@ -12,20 +12,21 @@ resolver = "2"
 members = ["crates/notes-core", "src-tauri"]
 
 [workspace.package]
-version = "0.1.0"
-edition = "2021"
+version = "0.1.2"
+edition = "2024"
 license = "GPL-3.0-or-later"
 authors = ["AUTEVICO Bureau contributors"]
-rust-version = "1.80"
+rust-version = "1.97"
 
 [workspace.dependencies]
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
 serde_json = "1"
-thiserror = "2"
-uuid = { version = "1", features = ["v4", "serde"] }
-rusqlite = { version = "0.32", features = ["bundled"] }
-ammonia = "4"
-time = { version = "0.3", features = ["formatting", "serde"] }
+thiserror = "2.0"
+uuid = { version = "1.29", features = ["v4", "serde"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+ammonia = "4.2"
+time = { version = "0.3.55", features = ["formatting", "serde"] }
+sys-locale = "0.3"
 
 [profile.release]
 # Favour runtime speed and small binaries for the shipped application.

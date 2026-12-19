@@ -13,12 +13,17 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(desktop)]
+mod menu;
+
 use std::sync::Mutex;
 
 use notes_core::{
     Archive, Error, Notebook, Page, PageSummary, PageUpdate, SearchHit, Section, Store, TagInfo,
 };
-use tauri::{Manager, State};
+use notes_core::i18n::{LANGUAGE_SETTING, SYSTEM_LANGUAGE, resolve_language, supported_language};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, Runtime, State};
 
 /// Shared application state.
 struct AppState {
@@ -185,6 +190,106 @@ fn ensure_initial_content(state: State<AppState>, language: String) -> CmdResult
     with_store(&state, |s| s.ensure_initial_content(&language))
 }
 
+/// Language information sent to the web interface.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct LanguageInfo {
+    /// The stored choice: `"system"` or a language code.
+    preference: String,
+    /// The language actually in use (always a supported code).
+    language: &'static str,
+    /// The language "system" resolves to, shown in the settings.
+    system_language: &'static str,
+}
+
+/// Reads the stored preference (default: follow the system).
+fn language_preference(store: &Store) -> String {
+    store
+        .get_setting(LANGUAGE_SETTING)
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| SYSTEM_LANGUAGE.to_string())
+}
+
+/// Resolves a preference against the locales of the operating system.
+/// `sys_locale` works on all five platforms (Windows, macOS, Linux, Android,
+/// iOS); English is used when no system language is translated.
+fn effective_language(preference: &str) -> &'static str {
+    let locales: Vec<String> = sys_locale::get_locales().collect();
+    resolve_language(Some(preference), locales.iter().map(String::as_str))
+}
+
+/// (Re-)builds the native menu in the given language (desktop only).
+#[cfg(desktop)]
+fn install_menu<R: Runtime>(app: &AppHandle<R>, language: &str, preference: &str) -> tauri::Result<()> {
+    app.set_menu(menu::build(app, language, preference)?)?;
+    Ok(())
+}
+#[cfg(mobile)]
+fn install_menu<R: Runtime>(_app: &AppHandle<R>, _language: &str, _preference: &str) -> tauri::Result<()> {
+    Ok(())
+}
+
+/// Returns the language preference and the language in use.
+#[tauri::command]
+fn get_language(state: State<AppState>) -> CmdResult<LanguageInfo> {
+    let preference = with_store(&state, |s| Ok(language_preference(s)))?;
+    let language = effective_language(&preference);
+    Ok(LanguageInfo { preference, language, system_language: effective_language(SYSTEM_LANGUAGE) })
+}
+
+/// Stores a new language preference (`"system"` or a supported code),
+/// rebuilds the native menu and tells the web interface to reload its texts.
+#[tauri::command]
+fn set_language<R: Runtime>(app: AppHandle<R>, state: State<AppState>, preference: String) -> CmdResult<LanguageInfo> {
+    apply_language(&app, &state, &preference)
+}
+
+fn apply_language<R: Runtime>(app: &AppHandle<R>, state: &State<AppState>, preference: &str) -> CmdResult<LanguageInfo> {
+    let preference = if preference == SYSTEM_LANGUAGE {
+        SYSTEM_LANGUAGE
+    } else {
+        supported_language(preference).ok_or_else(|| Error::InvalidInput("unsupported language".into()))?
+    };
+    with_store(state, |s| s.set_setting(LANGUAGE_SETTING, preference))?;
+    let language = effective_language(preference);
+    // A failing menu rebuild must not lose the stored choice; report it only.
+    if let Err(e) = install_menu(app, language, preference) {
+        eprintln!("menu rebuild failed: {e}");
+    }
+    let info = LanguageInfo {
+        preference: preference.to_string(),
+        language,
+        system_language: effective_language(SYSTEM_LANGUAGE),
+    };
+    let _ = app.emit("language-changed", &info);
+    Ok(info)
+}
+
+/// Handles clicks in the native menu. Language and window items are handled
+/// here; every other id is forwarded to the web interface.
+#[cfg(desktop)]
+fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
+    if let Some(pref) = id.strip_prefix("lang:") {
+        let state = app.state::<AppState>();
+        if let Err(e) = apply_language(app, &state, pref) {
+            eprintln!("language change failed: {e}");
+        }
+        return;
+    }
+    match id {
+        "quit" => app.exit(0),
+        "close-window" => {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.close();
+            }
+        }
+        other => {
+            let _ = app.emit("menu-action", other);
+        }
+    }
+}
+
 /// Writes a JSON backup to `path`. The path comes from the native "save"
 /// dialog, i.e. it was chosen by the user.
 #[tauri::command]
@@ -209,7 +314,10 @@ fn import_from_file(state: State<AppState>, path: String) -> CmdResult<()> {
 /// Builds and runs the application. Shared by desktop and mobile entries.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(desktop)]
+    let builder = builder.on_menu_event(|app, event| handle_menu_event(app, event.id().as_ref()));
+    builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
@@ -222,7 +330,9 @@ pub fn run() {
             let mut store = Store::open(dir.join("notes.sqlite3"))?;
             // Housekeeping: remove pages that stayed in the trash too long.
             store.purge_trash(notes_core::store::TRASH_RETENTION_DAYS)?;
+            let preference = language_preference(&store);
             app.manage(AppState { store: Mutex::new(store) });
+            install_menu(app.handle(), effective_language(&preference), &preference)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -230,7 +340,7 @@ pub fn run() {
             list_sections, create_section, update_section, move_section, delete_section, reorder_sections,
             list_pages, recent_pages, trashed_pages, pages_with_tag, get_page, create_page, update_page,
             move_page, duplicate_page, trash_page, restore_page, delete_page, empty_trash, reorder_pages,
-            list_tags, search, ensure_initial_content, export_to_file, import_from_file,
+            list_tags, search, ensure_initial_content, get_language, set_language, export_to_file, import_from_file,
         ])
         .run(tauri::generate_context!())
         .expect("error while running AUTEVICO Bureau Notes");
